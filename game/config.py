@@ -2,6 +2,7 @@
 Réglages par défaut partagés par human_run et le RL.
 
 Unités : pixels et secondes, avec PIXELS_PER_METER pixels par mètre.
+Le circuit fait 1024 px soit 341 m de côté, piste de 13 m de large, virages walker d'au moins 30 m de rayon.
 CAR reprend les ordres de grandeur d'une F1 : 0-100 km/h en 2,3 s, 0-200 en 5 s, pointe 340 km/h,
 300 -> 100 km/h en 1,4 s, adhérence 1,8 g à l'arrêt et 5,5 g à 250 km/h, rayon de braquage 7,6 m.
 HUMAN["time_scale"] accélère seulement l'affichage pour l'humain ; gif_every sous-échantillonne les GIF.
@@ -12,22 +13,22 @@ Car(**CAR, device=...), Engine(circuit, car, **ENGINE, batch_size=..., **COLORS)
 PIXELS_PER_METER = 3.0
 
 CIRCUIT = {
-    "H": 512,
-    "L": 512,
+    "H": 1024,
+    "L": 1024,
     "half_width": 20.0,
-    "clearance": 8.0,
+    "clearance": 16.0,
     "step": 2.0,
-    "min_radius": 40.0,
-    "curvature_persistence": 0.98,
+    "min_radius": 90.0,
+    "curvature_persistence": 0.995,
     "curvature_std": 0.6,
     "n_candidates": 15,
-    "lookahead": 60,
-    "exit_after": 600,
+    "lookahead": 120,
+    "exit_after": 1500,
     "exit_gain": 0.05,
     "exit_max_angle": 0.785,
-    "max_steps": 4000,
+    "max_steps": 6000,
     "max_attempts": 40,
-    "cell_size": 64.0,
+    "cell_size": 128.0,
     "min_cells": 20,
 }
 
@@ -58,6 +59,7 @@ COLORS = {
 }
 
 HUMAN = {
+    "view": 512,
     "pixels_per_meter": PIXELS_PER_METER,
     "time_scale": 2.0,
     "end_pause": 1.5,

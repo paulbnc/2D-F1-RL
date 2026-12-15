@@ -7,7 +7,9 @@ Moteur de jeu batché pour le RL : B parties en parallèle, une voiture par circ
   Actions (B,) chacune : throttle dans [-1, 1] (négatif = frein), steer dans [-1, 1].
   Une voiture s'arrête définitivement dès qu'un coin sort de la piste (crashed)
   ou que son centre arrive à moins de finish_radius de l'arrivée (finished).
-- render : images RGB uint8 (B, 3, H, L) de l'état courant, utilisables comme observations.
+- render : images RGB uint8 (B, 3, H, L) du circuit entier dans l'état courant.
+- render_view : images RGB uint8 (B, 3, size, size) centrées sur chaque voiture (caméra qui suit),
+  utilisables comme observations ; ce qui dépasse du circuit est en off_color.
 - save_gif : une partie est la suite des images de la trajectoire, enregistrée en GIF.
 
 Seules les positions et caps sont gardés à chaque pas : les images de la partie sont
@@ -44,6 +46,7 @@ class Engine:
         self.finish_radius = finish_radius
 
         self.colors = (road_color, off_color, start_color, finish_color)
+        self.off_color = (torch.tensor(off_color, device=car.device) * 255).round().to(torch.uint8)
         self.car_color = (torch.tensor(car_color, device=car.device) * 255).round().to(torch.uint8)
 
         self.background = None
@@ -90,6 +93,23 @@ class Engine:
         """Images RGB uint8 (B, 3, H, L) des circuits avec les voitures dans leur état courant."""
 
         return self.car.paint(self.background, self.car.position, self.car.heading, self.car_color)
+
+    def render_view(self, size: int) -> torch.Tensor:
+        """Images RGB uint8 (B, 3, size, size) centrées sur chaque voiture, hors circuit en off_color."""
+
+        B, _, H, L = self.background.shape
+        corner = self.car.position.round().long() - size // 2
+        offsets = torch.arange(size, device=corner.device)
+
+        xs = corner[:, 0, None] + offsets
+        ys = corner[:, 1, None] + offsets
+        valid = ((ys >= 0) & (ys < H))[:, :, None] & ((xs >= 0) & (xs < L))[:, None, :]
+
+        rows = torch.arange(B, device=corner.device)[:, None, None]
+        view = self.background[rows, :, ys.clamp(0, H - 1)[:, :, None], xs.clamp(0, L - 1)[:, None, :]].permute(0, 3, 1, 2)
+        view = torch.where(valid[:, None], view, self.off_color[:, None, None])
+
+        return self.car.paint(view, self.car.position - corner, self.car.heading, self.car_color)
 
     def save_gif(self, index: int, path: str, every: int, frame_duration: int) -> None:
         """Enregistre en GIF la partie numéro index, une image tous les every pas, frame_duration ms par image."""

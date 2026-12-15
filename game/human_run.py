@@ -3,7 +3,8 @@ Pilotage humain, pour tester le moteur à la main (pas utilisé par le RL).
 
 Les valeurs initiales du menu viennent de game/config.py, partagé avec le RL.
 Un menu permet de régler la génération des circuits, la voiture, la partie et les couleurs,
-puis le bouton Jouer lance la partie. La fenêtre affiche exactement les images de Engine.render.
+puis le bouton Jouer lance la partie. La fenêtre affiche Engine.render_view : une caméra de view x view
+pixels qui suit la voiture. Les GIF montrent le circuit entier.
 
 Touches : flèche haut = accélérer, bas = freiner, gauche / droite = tourner,
 espace = recommencer sur le même circuit, n = nouveau circuit, Échap = retour au menu.
@@ -16,6 +17,7 @@ autant de pas dt que le temps écoulé depuis l'affichage précédent, quel que 
 Lancer depuis la racine du projet : python -m game.human_run
 """
 import os
+import threading
 import time
 import tkinter as tk
 from collections.abc import Callable
@@ -117,14 +119,15 @@ def show_menu(root: tk.Tk,
 
         frame.destroy()
         back = lambda: show_menu(root, values, chosen, keys, gif_folder, dtype, device)
-        play(root, engine, values["Partie"]["pixels_per_meter"], values["Partie"]["time_scale"], values["Partie"]["end_pause"],
-             gif_folder, values["Partie"]["gif_every"], values["Partie"]["gif_frame_duration"], keys, back)
+        play(root, engine, values["Partie"]["view"], values["Partie"]["pixels_per_meter"], values["Partie"]["time_scale"],
+             values["Partie"]["end_pause"], gif_folder, values["Partie"]["gif_every"], values["Partie"]["gif_frame_duration"], keys, back)
 
     tk.Button(frame, text="Jouer", command=launch, padx=24, pady=6).grid(row=1, column=0, columnspan=len(params) + 1, pady=(16, 0))
 
 
 def play(root: tk.Tk,
          engine: Engine,
+         view: int,
          pixels_per_meter: float,
          time_scale: float,
          end_pause: float,
@@ -135,7 +138,7 @@ def play(root: tk.Tk,
          back_to_menu: Callable[[], None]) -> None:
     """Lance la boucle de jeu sur la partie 0 du moteur, dans la fenêtre root."""
 
-    canvas = tk.Canvas(root, width=engine.circuit.L, height=engine.circuit.H, highlightthickness=0)
+    canvas = tk.Canvas(root, width=view, height=view, highlightthickness=0)
     canvas.pack()
     picture = canvas.create_image(0, 0, anchor="nw")
     hud = canvas.create_text(12, 12, anchor="nw", fill="white", font=("Helvetica", 18, "bold"))
@@ -146,12 +149,12 @@ def play(root: tk.Tk,
 
     games = {"clock": time.perf_counter(), "lag": 0.0}
     device = engine.car.device
-    header = f"P6 {engine.circuit.L} {engine.circuit.H} 255\n".encode()
+    header = f"P6 {view} {view} 255\n".encode()
 
     def show() -> None:
         """Affiche l'image courante du moteur et le chrono, la vitesse et l'état de la partie."""
 
-        frame = engine.render()[0].permute(1, 2, 0).contiguous().cpu().numpy().tobytes()
+        frame = engine.render_view(view)[0].permute(1, 2, 0).contiguous().cpu().numpy().tobytes()
         image = tk.PhotoImage(data=header + frame, format="PPM")
         canvas.itemconfigure(picture, image=image)
         canvas.image = image
@@ -169,14 +172,15 @@ def play(root: tk.Tk,
         back_to_menu()
 
     def end() -> None:
-        """Affiche l'état final, enregistre la partie en GIF puis revient au menu après end_pause secondes."""
+        """Affiche l'état final, enregistre la partie en GIF en arrière-plan puis revient au menu après end_pause secondes."""
 
         show()
         root.update_idletasks()
 
         os.makedirs(gif_folder, exist_ok=True)
         count = len([f for f in os.listdir(gif_folder) if f.endswith(".gif")])
-        engine.save_gif(0, os.path.join(gif_folder, f"game_{count}.gif"), gif_every, gif_frame_duration)
+        path = os.path.join(gif_folder, f"game_{count}.gif")
+        threading.Thread(target=engine.save_gif, args=(0, path, gif_every, gif_frame_duration)).start()
 
         root.after(round(end_pause * 1000), leave)
 
