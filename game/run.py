@@ -15,10 +15,11 @@ Moteur de jeu batché pour le RL : B parties en parallèle, une voiture par circ
 Seules les positions et caps sont gardés à chaque pas : les images de la partie sont
 recalculées à la demande, ce qui garde une mémoire minuscule même avec un grand batch.
 """
+from collections.abc import Callable
 from typing import Literal
 
 import torch
-from PIL import Image
+from PIL import Image, ImageDraw
 
 from game.objects.car import Car
 from game.objects.circuit import Circuit
@@ -111,15 +112,31 @@ class Engine:
 
         return self.car.paint(view, self.car.position - corner, self.car.heading, self.car_color)
 
-    def save_gif(self, index: int, path: str, every: int, frame_duration: int) -> None:
-        """Enregistre en GIF la partie numéro index, une image tous les every pas, frame_duration ms par image."""
+    def save_gif(self, index: int, path: str, every: int, frame_duration: int, reduce: int = 1,
+                 ray_ends: Callable | None = None, ray_color: tuple[float, float, float] | None = None) -> None:
+        """
+        Enregistre en GIF la partie numéro index, une image tous les every pas, frame_duration ms par image, taille divisée par reduce.
 
-        background = self.background[index:index + 1]
+        Si ray_color est donné, trace les rayons de la voiture : ray_ends(track, position, heading) renvoie leurs bouts (1, n, 2).
+        """
+
         one = slice(index, index + 1)
-        frames = (
-            Image.fromarray(self.car.paint(background, p[one], h[one], self.car_color)[0].permute(1, 2, 0).cpu().numpy())
-            for p, h in self.history[::every]
-        )
+        background = Image.fromarray(self.background[index, :, ::reduce, ::reduce].permute(1, 2, 0).cpu().numpy())
+        pixels = lambda points: [tuple(p) for p in (points / reduce).tolist()]
+        car_color = tuple(self.car_color.tolist())
 
-        first = next(frames)
-        first.save(path, save_all=True, append_images=frames, duration=frame_duration, loop=0)
+        def draw(position: torch.Tensor, heading: torch.Tensor) -> Image.Image:
+            """Image du circuit avec les rayons puis la voiture par-dessus."""
+
+            frame = background.copy()
+            pen = ImageDraw.Draw(frame)
+            if ray_color is not None:
+                center = pixels(position)[0]
+                for end in pixels(ray_ends(self.circuit.track[one], position, heading)[0]):
+                    pen.line([center, end], fill=tuple(round(c * 255) for c in ray_color))
+            pen.polygon(pixels(self.car.corners(position, heading)[0]), fill=car_color)
+
+            return frame
+
+        first, *others = [draw(p[one], h[one]) for p, h in self.history[::every]]
+        first.save(path, save_all=True, append_images=others, duration=frame_duration, loop=0)

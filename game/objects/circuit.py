@@ -24,6 +24,7 @@ from typing import Literal
 
 import torch
 import torch.nn.functional as F
+from torch.nn.utils.rnn import pad_sequence
 from torchvision.utils import save_image
 
 
@@ -104,6 +105,7 @@ class Circuit:
         self.start = None
         self.start_heading = None
         self.finish = None
+        self.path = None
 
     def _disc(self, radius: float) -> torch.Tensor:
         """Décalages entiers (dx, dy) de tous les pixels d'un disque de rayon donné, forme (D, 2)."""
@@ -193,8 +195,8 @@ class Circuit:
 
         return torch.where(gone, exiting, free).all(-1)
 
-    def _attempt_walker(self, B: int) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
-        """Walker : fait marcher B marcheurs en parallèle ; renvoie pistes, départs, caps, arrivées et masque de réussite."""
+    def _attempt_walker(self, B: int) -> tuple[torch.Tensor, ...]:
+        """Walker : fait marcher B marcheurs en parallèle ; renvoie pistes, départs, caps, arrivées, tracés et masque de réussite."""
 
         start, heading = self._sample_start(B)
 
@@ -243,7 +245,7 @@ class Circuit:
         finish = torch.stack([pos[:, 0].clamp(0, self.L - 1), pos[:, 1].clamp(0, self.H - 1)], -1)
         track = self._paint(path, self.road_disc, 1, 0)
 
-        return track, start, heading, finish, success
+        return track, start, heading, finish, path, success
 
     def _grid_graph(self) -> tuple[torch.Tensor, torch.Tensor]:
         """Maze : voisins (N, 4) de chaque sommet de la grille, valides rangés en premier, et degrés (N,)."""
@@ -338,16 +340,16 @@ class Circuit:
 
         return path, on_border(start, out_start[:, 0]), heading, on_border(finish, out_finish[:, 0]), before_finish[:, 0] + 1
 
-    def _attempt_maze(self, B: int) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
+    def _attempt_maze(self, B: int) -> tuple[torch.Tensor, ...]:
         """Maze : dessine B circuits labyrinthe ; même sortie que _attempt_walker, réussite si au moins min_cells sommets."""
 
         path, start, heading, finish, cells = self._maze_path(B)
         track = self._paint(path, self.road_disc, 1, 0)
 
-        return track, start, heading, finish, cells >= self.min_cells
+        return track, start, heading, finish, path, cells >= self.min_cells
 
     def generate(self, batch_size: int, profile: Literal["walker", "maze"]) -> None:
-        """Remplit self.track (B, H, L), self.start (B, 2), self.start_heading (B,) et self.finish (B, 2) avec le profil choisi."""
+        """Remplit self.track (B, H, L), self.start (B, 2), self.start_heading (B,), self.finish (B, 2) et self.path (B, T, 2) avec le profil choisi."""
 
         attempt = {"walker": self._attempt_walker, "maze": self._attempt_maze}[profile]
         parts = []
@@ -361,7 +363,21 @@ class Circuit:
                 break
 
         assert count >= batch_size
-        self.track, self.start, self.start_heading, self.finish = (torch.cat(p)[:batch_size] for p in zip(*parts))
+        *parts, paths = zip(*parts)
+        self.track, self.start, self.start_heading, self.finish = (torch.cat(p)[:batch_size] for p in parts)
+        self.path = pad_sequence([path for part in paths for path in part][:batch_size], batch_first=True, padding_value=-1e6)
+
+    def advance(self, position: torch.Tensor) -> torch.Tensor:
+        """Avancée (B,) dans [0, 1] : longueur du tracé jusqu'à son point le plus proche de position (B, 2), sur la longueur totale."""
+
+        x, y = self.path[..., 0], self.path[..., 1]
+        inside = (x >= 0) & (x <= self.L - 1) & (y >= 0) & (y <= self.H - 1)
+
+        lengths = self.path.diff(dim=1).norm(dim=-1) * (inside[:, 1:] & inside[:, :-1])
+        travelled = F.pad(lengths.cumsum(1), (1, 0))
+        nearest = (self.path - position[:, None]).norm(dim=-1).masked_fill(~inside, torch.inf).argmin(1, keepdim=True)
+
+        return (travelled.gather(1, nearest) / travelled[:, -1:])[:, 0]
 
     def render(self,
                road_color: tuple[float, float, float],
