@@ -1,10 +1,14 @@
 """
-Pilotage humain, pour tester le moteur à la main (pas utilisé par le RL).
+Pilotage humain, seul ou contre un modèle entraîné (pas utilisé par l'entraînement).
 
 Les valeurs initiales du menu viennent de game/config.py, partagé avec le RL.
 Un menu permet de régler la génération des circuits, la voiture, la partie et les couleurs,
 puis le bouton Jouer lance la partie. La fenêtre affiche Engine.render_view : une caméra de view x view
-pixels qui suit la voiture. Les GIF montrent le circuit entier.
+pixels placée derrière la voiture, qui pointe toujours vers le haut. Les GIF montrent le circuit entier.
+
+Duel : choisir un modèle de checkpoints/ dans le champ opponent. Les deux voitures partent ensemble sur le même circuit,
+avec la même physique, et se traversent. La partie dure jusqu'à l'arrivée ou la sortie de piste du joueur.
+Gagne le premier arrivé ; si les deux sortent de la piste, celui qui est allé le plus loin.
 
 Touches : flèche haut = accélérer, bas = freiner, gauche / droite = tourner,
 espace = recommencer sur le même circuit, n = nouveau circuit, Échap = retour au menu.
@@ -16,11 +20,13 @@ autant de pas dt que le temps écoulé depuis l'affichage précédent, quel que 
 
 Lancer depuis la racine du projet : python -m game.human_run
 """
+import glob
 import os
 import threading
 import time
 import tkinter as tk
 from collections.abc import Callable
+from pickle import UnpicklingError
 from tkinter import colorchooser, messagebox
 
 import torch
@@ -29,6 +35,9 @@ from game import config
 from game.objects.car import Car
 from game.objects.circuit import Circuit
 from game.run import Engine
+from RL.agent import Agent
+
+NO_OPPONENT = config.HUMAN["opponent"]
 
 
 def to_hex(color: tuple[float, float, float]) -> str:
@@ -57,11 +66,52 @@ def build_engine(params: dict[str, dict[str, int | float | str]],
                   **colors)
 
 
+def build_rival(engine: Engine,
+                params: dict[str, dict[str, int | float | str]],
+                colors: dict[str, tuple[float, float, float]],
+                rival_color: tuple[float, float, float]) -> Engine:
+    """Moteur de l'adversaire : sa propre voiture, sur le circuit de engine."""
+
+    rival = Engine(circuit=engine.circuit,
+                   car=Car(**params["Voiture"], device=engine.car.device),
+                   profile=engine.profile,
+                   batch_size=1,
+                   finish_radius=engine.finish_radius,
+                   **{**colors, "car_color": rival_color})
+    rival.follow(engine)
+
+    return rival
+
+
+def list_models(folder: str) -> list[str]:
+    """Chemins des modèles de folder et de ses sous-dossiers : les _best d'abord, puis du plus récent au plus ancien."""
+
+    paths = glob.glob(os.path.join(folder, "**", "*.pth"), recursive=True)
+
+    return sorted(paths, key=lambda path: (path.endswith("_best.pth"), os.path.getmtime(path)), reverse=True)
+
+
+def duel_result(engine: Engine, rival: Engine) -> str:
+    """Résultat pour le joueur une fois sa partie finie : le premier arrivé gagne, sinon celui qui va le plus loin."""
+
+    if rival.finished[0]:
+        return "DÉFAITE"
+    if engine.finished[0]:
+        return "VICTOIRE"
+    if not rival.crashed[0]:
+        return "DÉFAITE"
+
+    mine, other = (e.circuit.advance(e.car.position)[0] for e in (engine, rival))
+
+    return "VICTOIRE" if mine > other else "DÉFAITE"
+
+
 def show_menu(root: tk.Tk,
               params: dict[str, dict[str, int | float | str]],
               colors: dict[str, tuple[float, float, float]],
               keys: dict[str, str],
               gif_folder: str,
+              model_folder: str,
               dtype: torch.dtype,
               device: torch.device) -> None:
     """Affiche le menu : un champ par paramètre, une pastille cliquable par couleur et le bouton Jouer."""
@@ -80,6 +130,8 @@ def show_menu(root: tk.Tk,
             variable = tk.StringVar(value=str(value))
             if name == "profile":
                 tk.OptionMenu(box, variable, "walker", "maze").grid(row=row, column=1, sticky="ew")
+            elif name == "opponent":
+                tk.OptionMenu(box, variable, NO_OPPONENT, *list_models(model_folder)).grid(row=row, column=1, sticky="ew")
             else:
                 tk.Entry(box, textvariable=variable, width=10).grid(row=row, column=1)
             fields[section, name] = (variable, type(value))
@@ -107,7 +159,8 @@ def show_menu(root: tk.Tk,
 
         try:
             values = {section: {name: fields[section, name][1](fields[section, name][0].get()) for name in names} for section, names in params.items()}
-            engine = build_engine(values, chosen, dtype, device)
+            game_colors = {name: color for name, color in chosen.items() if name != "rival_color"}
+            engine = build_engine(values, game_colors, dtype, device)
             engine.reset()
         except (ValueError, AssertionError, TypeError) as error:
             messagebox.showerror("Paramètres invalides",
@@ -117,10 +170,19 @@ def show_menu(root: tk.Tk,
                                  parent=root)
             return
 
+        agent = rival = None
+        if values["Partie"]["opponent"] != NO_OPPONENT:
+            try:
+                agent = Agent(values["Partie"]["opponent"], device)
+            except (OSError, KeyError, RuntimeError, UnpicklingError) as error:
+                messagebox.showerror("Modèle illisible", f"{values['Partie']['opponent']}\n\n{error}", parent=root)
+                return
+            rival = build_rival(engine, values, game_colors, chosen["rival_color"])
+
         frame.destroy()
-        back = lambda: show_menu(root, values, chosen, keys, gif_folder, dtype, device)
+        back = lambda: show_menu(root, values, chosen, keys, gif_folder, model_folder, dtype, device)
         play(root, engine, values["Partie"]["view"], values["Partie"]["pixels_per_meter"], values["Partie"]["time_scale"],
-             values["Partie"]["end_pause"], gif_folder, values["Partie"]["gif_every"], values["Partie"]["gif_frame_duration"], keys, back)
+             values["Partie"]["end_pause"], gif_folder, values["Partie"]["gif_every"], values["Partie"]["gif_frame_duration"], keys, back, agent, rival)
 
     tk.Button(frame, text="Jouer", command=launch, padx=24, pady=6).grid(row=1, column=0, columnspan=len(params) + 1, pady=(16, 0))
 
@@ -135,8 +197,10 @@ def play(root: tk.Tk,
          gif_every: int,
          gif_frame_duration: int,
          keys: dict[str, str],
-         back_to_menu: Callable[[], None]) -> None:
-    """Lance la boucle de jeu sur la partie 0 du moteur, dans la fenêtre root."""
+         back_to_menu: Callable[[], None],
+         agent: Agent | None,
+         rival: Engine | None) -> None:
+    """Lance la boucle de jeu sur la partie 0 du moteur, dans la fenêtre root, contre agent au volant de rival s'ils sont donnés."""
 
     canvas = tk.Canvas(root, width=view, height=view, highlightthickness=0)
     canvas.pack()
@@ -147,21 +211,36 @@ def play(root: tk.Tk,
     root.bind("<KeyPress>", lambda event: pressed.add(event.keysym))
     root.bind("<KeyRelease>", lambda event: pressed.discard(event.keysym))
 
-    games = {"clock": time.perf_counter(), "lag": 0.0}
+    games = {"clock": time.perf_counter(), "lag": 0.0, "steps": 0, "rival_action": None}
     device = engine.car.device
     header = f"P6 {view} {view} 255\n".encode()
 
     def show() -> None:
         """Affiche l'image courante du moteur et le chrono, la vitesse et l'état de la partie."""
 
-        frame = engine.render_view(view)[0].permute(1, 2, 0).contiguous().cpu().numpy().tobytes()
+        frame = engine.render_view(view, rival)[0].permute(1, 2, 0).contiguous().cpu().numpy().tobytes()
         image = tk.PhotoImage(data=header + frame, format="PPM")
         canvas.itemconfigure(picture, image=image)
         canvas.image = image
 
         speed = engine.car.speed[0].item() / pixels_per_meter * 3.6
         status = "ARRIVÉE" if engine.finished[0] else "SORTIE DE PISTE" if engine.crashed[0] else ""
-        canvas.itemconfigure(hud, text=f"{engine.time[0].item():6.2f} s   {speed:4.0f} km/h   {status}")
+        text = f"{engine.time[0].item():6.2f} s   {speed:4.0f} km/h   {status}"
+        if rival is not None:
+            mine, other = (round(100 * e.circuit.advance(e.car.position)[0].item()) for e in (engine, rival))
+            state = f"arrivée en {rival.time[0].item():.2f} s" if rival.finished[0] else "sortie de piste" if rival.crashed[0] else "en course"
+            text += f"\nToi {mine} %   IA {other} % ({state})"
+            if status:
+                text += f"\n{duel_result(engine, rival)}"
+        canvas.itemconfigure(hud, text=text)
+
+    def restart(new_circuit: bool) -> None:
+        """Remet la ou les voitures au départ, sur un nouveau circuit si new_circuit."""
+
+        engine.reset() if new_circuit else engine.place()
+        if rival is not None:
+            rival.follow(engine)
+        games["steps"] = 0
 
     def leave() -> None:
         """Ferme la partie et revient au menu."""
@@ -180,7 +259,7 @@ def play(root: tk.Tk,
         os.makedirs(gif_folder, exist_ok=True)
         count = len([f for f in os.listdir(gif_folder) if f.endswith(".gif")])
         path = os.path.join(gif_folder, f"game_{count}.gif")
-        threading.Thread(target=engine.save_gif, args=(0, path, gif_every, gif_frame_duration)).start()
+        threading.Thread(target=engine.save_gif, args=(0, path, gif_every, gif_frame_duration), kwargs={"rival": rival}).start()
 
         root.after(round(end_pause * 1000), leave)
 
@@ -193,11 +272,11 @@ def play(root: tk.Tk,
 
         if keys["new_circuit"] in pressed:
             pressed.discard(keys["new_circuit"])
-            engine.reset()
+            restart(True)
 
         if keys["retry"] in pressed:
             pressed.discard(keys["retry"])
-            engine.place()
+            restart(False)
 
         now = time.perf_counter()
         games["lag"] = min(games["lag"] + (now - games["clock"]) * time_scale, 0.25)
@@ -207,6 +286,11 @@ def play(root: tk.Tk,
         steer = torch.tensor([float(keys["right"] in pressed) - float(keys["left"] in pressed)], device=device)
 
         while games["lag"] >= engine.car.dt and not (engine.crashed[0] or engine.finished[0]):
+            if rival is not None:
+                if games["steps"] % agent.action_repeat == 0:
+                    games["rival_action"] = agent.act(rival)
+                rival.step(*games["rival_action"])
+                games["steps"] += 1
             engine.step(throttle, steer)
             games["lag"] -= engine.car.dt
 
@@ -226,5 +310,5 @@ if __name__ == "__main__":
 
     root = tk.Tk()
     root.title("F1")
-    show_menu(root, params, dict(config.COLORS), dict(config.KEYS), "game/visuals/games", torch.float32, torch.device("cpu"))
+    show_menu(root, params, {**config.COLORS, "rival_color": config.RIVAL_COLOR}, dict(config.KEYS), "game/visuals/games", "checkpoints", torch.float32, torch.device("cpu"))
     root.mainloop()

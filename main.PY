@@ -10,16 +10,16 @@ import torch
 from game.objects.car import Car
 from game.objects.circuit import Circuit
 from game.run import Engine
+from RL.agent import build_model
 from RL.config import PARAMS
 from RL.functions.observations.rays import ray_ends, rays
 from RL.functions.trains.replayBufferDQN import _train_dqn_replay
-from RL.models.MLP import MLP
 
 
 def run(params: dict[str, dict], on_epoch=lambda stats: None, stop=lambda: False):
     """Construit moteur, modèle et optimiseur à partir de params (même forme que PARAMS), puis entraîne."""
 
-    game, net = dict(params["Partie"]), params["Modèle"]
+    game = dict(params["Partie"])
     training = dict(params["Entraînement"])
 
     device = torch.device(training.pop("device"))
@@ -34,16 +34,7 @@ def run(params: dict[str, dict], on_epoch=lambda stats: None, stop=lambda: False
                     finish_radius=game.pop("finish_radius"),
                     **params["Couleurs"])
 
-    actions_table = torch.cartesian_prod(torch.tensor(params["Actions"]["throttles"], dtype=torch.float32, device=device),
-                                         torch.tensor(params["Actions"]["steers"], dtype=torch.float32, device=device))
-
-    dim_in, dim_out = params["Observation"]["n_rays"] + 1, len(actions_table)
-    layers_size = None
-    if net["hidden"] is not None:
-        sizes = [dim_in, *net["hidden"], dim_out]
-        layers_size = list(zip(sizes, sizes[1:]))
-    model = MLP(dim_in, dim_out, net["nb_layers"], layers_size, getattr(torch.nn, net["activation"])).to(device)
-
+    model, actions_table = build_model(params, device)
     optimizer = getattr(torch.optim, training.pop("optimizer"))(model.parameters(), lr=training.pop("lr"))
 
     return _train_dqn_replay(engine=engine,
@@ -53,6 +44,7 @@ def run(params: dict[str, dict], on_epoch=lambda stats: None, stop=lambda: False
                              actions_table=actions_table,
                              rewards=params["Récompenses"],
                              optimizer=optimizer,
+                             params=params,
                              on_epoch=on_epoch,
                              stop=stop,
                              **training, **game, **params["Sorties"])

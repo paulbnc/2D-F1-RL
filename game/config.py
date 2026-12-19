@@ -65,7 +65,10 @@ HUMAN = {
     "end_pause": 1.5,
     "gif_every": 4,
     "gif_frame_duration": 33,
+    "opponent": "aucun",
 }
+
+RIVAL_COLOR = (0.2, 0.6, 1.0)
 
 KEYS = {
     "throttle": "Up",

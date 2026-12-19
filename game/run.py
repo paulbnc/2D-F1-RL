@@ -8,7 +8,7 @@ Moteur de jeu batché pour le RL : B parties en parallèle, une voiture par circ
   Une voiture s'arrête définitivement dès qu'un coin sort de la piste (crashed)
   ou que son centre arrive à moins de finish_radius de l'arrivée (finished).
 - render : images RGB uint8 (B, 3, H, L) du circuit entier dans l'état courant.
-- render_view : images RGB uint8 (B, 3, size, size) centrées sur chaque voiture (caméra qui suit),
+- render_view : images RGB uint8 (B, 3, size, size) vues de derrière chaque voiture (elle pointe vers le haut),
   utilisables comme observations ; ce qui dépasse du circuit est en off_color.
 - save_gif : une partie est la suite des images de la trajectoire, enregistrée en GIF.
 
@@ -66,6 +66,12 @@ class Engine:
         self.background = (self.circuit.render(*self.colors) * 255).round().to(torch.uint8)
         self.place()
 
+    def follow(self, other: "Engine") -> None:
+        """Place les voitures au départ des circuits de other, avec qui self partage son Circuit : deux parties sur la même piste."""
+
+        self.background = other.background
+        self.place()
+
     def place(self) -> None:
         """Remet les voitures à l'arrêt juste après la ligne de départ, chrono et historique à zéro."""
 
@@ -98,25 +104,45 @@ class Engine:
 
         return self.car.paint(self.background, self.car.position, self.car.heading, self.car_color)
 
-    def render_view(self, size: int) -> torch.Tensor:
-        """Images RGB uint8 (B, 3, size, size) centrées sur chaque voiture, hors circuit en off_color."""
+    def render_view(self, size: int, rival: "Engine | None" = None, car_height: float = 0.75) -> torch.Tensor:
+        """
+        Images RGB uint8 (B, 3, size, size) vues de derrière chaque voiture : elle pointe toujours vers le haut, c'est la piste qui tourne.
+
+        La voiture est centrée en largeur, à car_height de la hauteur (0 = en haut, 1 = en bas) pour voir loin devant.
+        Ce qui dépasse du circuit est en off_color. La voiture de rival est dessinée si rival est donné.
+        """
 
         B, _, H, L = self.background.shape
-        corner = self.car.position.round().long() - size // 2
-        offsets = torch.arange(size, device=corner.device)
+        position, heading = self.car.position, self.car.heading
+        center = torch.tensor([size / 2, size * car_height], device=heading.device)
 
-        xs = corner[:, 0, None] + offsets
-        ys = corner[:, 1, None] + offsets
-        valid = ((ys >= 0) & (ys < H))[:, :, None] & ((xs >= 0) & (xs < L))[:, None, :]
+        # axes de l'écran exprimés sur le circuit : front = vers le haut, side = vers la droite
+        front = torch.stack([torch.cos(heading), torch.sin(heading)], -1)
+        side = torch.stack([-front[:, 1], front[:, 0]], -1)
 
-        rows = torch.arange(B, device=corner.device)[:, None, None]
-        view = self.background[rows, :, ys.clamp(0, H - 1)[:, :, None], xs.clamp(0, L - 1)[:, None, :]].permute(0, 3, 1, 2)
+        offsets = torch.arange(size, device=heading.device)
+        across, ahead = (offsets - center[0])[:, None], (center[1] - offsets)[:, None]
+        points = position[:, None, None] + across * side[:, None, None] + (ahead * front[:, None])[:, :, None]
+
+        cells = points.round().long()
+        x, y = cells[..., 0], cells[..., 1]
+        valid = (y >= 0) & (y < H) & (x >= 0) & (x < L)
+
+        rows = torch.arange(B, device=heading.device)[:, None, None]
+        view = self.background[rows, :, y.clamp(0, H - 1), x.clamp(0, L - 1)].permute(0, 3, 1, 2)
         view = torch.where(valid[:, None], view, self.off_color[:, None, None])
 
-        return self.car.paint(view, self.car.position - corner, self.car.heading, self.car_color)
+        up = -math.pi / 2
+        if rival is not None:
+            gap = rival.car.position - position
+            there = center + torch.stack([(gap * side).sum(-1), -(gap * front).sum(-1)], -1)
+            view = rival.car.paint(view, there, rival.car.heading - heading + up, rival.car_color)
+
+        return self.car.paint(view, center.expand(B, 2), torch.full_like(heading, up), self.car_color)
 
     def save_gif(self, index: int, path: str, every: int, frame_duration: int, reduce: int = 1, end_pause: int = 0,
-                 ray_ends: Callable | None = None, ray_color: tuple[float, float, float] | None = None) -> None:
+                 ray_ends: Callable | None = None, ray_color: tuple[float, float, float] | None = None,
+                 rival: "Engine | None" = None) -> None:
         """
         Enregistre en GIF la partie numéro index, une image tous les every pas, frame_duration ms par image, taille divisée par reduce.
 
@@ -124,27 +150,33 @@ class Engine:
         Sous le circuit, un compteur à aiguille donne la vitesse de la voiture à cet instant, de 0 à sa vitesse de pointe.
 
         Si ray_color est donné, trace les rayons de la voiture : ray_ends(track, position, heading) renvoie leurs bouts (1, n, 2).
+        Si rival est donné, dessine aussi sa voiture au même instant.
         """
 
         one = slice(index, index + 1)
         background = Image.fromarray(self.background[index, :, ::reduce, ::reduce].permute(1, 2, 0).cpu().numpy())
         pixels = lambda points: [tuple(p) for p in (points / reduce).tolist()]
         car_color = tuple(self.car_color.tolist())
+        rival_color = tuple(rival.car_color.tolist()) if rival is not None else None
 
         kmh = 3.6 / PIXELS_PER_METER
         top_speed = math.sqrt(self.car.max_accel / self.car.drag) * kmh
         board = Image.new("RGB", (background.width, background.height + background.height // 4), (25, 25, 25))
         board.paste(background)
 
-        def draw(position: torch.Tensor, heading: torch.Tensor, speed: torch.Tensor) -> Image.Image:
+        def draw(step: int) -> Image.Image:
             """Image du circuit avec les rayons, la voiture par-dessus et le compteur dessous."""
 
+            position, heading, speed = (values[one] for values in self.history[step])
             frame = board.copy()
             pen = ImageDraw.Draw(frame)
             if ray_color is not None:
                 center = pixels(position)[0]
                 for end in pixels(ray_ends(self.circuit.track[one], position, heading)[0]):
                     pen.line([center, end], fill=tuple(round(c * 255) for c in ray_color))
+            if rival is not None:
+                there, towards, _ = rival.history[min(step, len(rival.history) - 1)]
+                pen.polygon(pixels(rival.car.corners(there[one], towards[one])[0]), fill=rival_color)
             pen.polygon(pixels(self.car.corners(position, heading)[0]), fill=car_color)
             dial = speedometer(speed.item() * kmh, top_speed, frame.height - background.height, car_color)
             frame.paste(dial, ((frame.width - dial.width) // 2, background.height))
@@ -152,10 +184,13 @@ class Engine:
             return frame
 
         steps = round(self.time[index].item() / self.car.dt)
-        states = self.history[:steps:every] + [self.history[steps]]
-        frames = [draw(p[one], h[one], v[one]) for p, h, v in states]
+        frames = [draw(step) for step in (*range(0, steps, every), steps)]
         # une seule palette pour tout le GIF : en recalculer une par image prenait l'essentiel du temps
-        palette = frames[0].quantize()
+        sample = frames[0].copy()
+        if rival is not None:
+            # au départ la voiture cache celle de rival : sans cette pastille, sa couleur manquerait à la palette
+            sample.paste(rival_color, (0, 0, 32, 32))
+        palette = sample.quantize()
         first, *others = [frame.quantize(palette=palette, dither=Image.Dither.NONE) for frame in frames]
         durations = [frame_duration] * len(others) + [frame_duration + end_pause]
         first.save(path, save_all=True, append_images=others, duration=durations, loop=0)

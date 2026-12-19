@@ -20,6 +20,7 @@ def _train_dqn_replay(
                     actions_table,
                     rewards:dict,
                     optimizer,
+                    params:dict,
                     epochs:int,
                     N:int,
                     batch_size:int,
@@ -57,6 +58,7 @@ def _train_dqn_replay(
     actions_table (nb_actions, 2) : le couple (throttle, steer) de chaque action du modèle
     rewards : progress (par pixel parcouru), speed (par pixel, fois vitesse / vitesse de pointe),
               crash, finish, step (par décision)
+    params : tous les réglages, enregistrés avec les poids pour pouvoir recharger le modèle (RL/agent.py)
     name : modèle du nom des fichiers, avec {date}, {model}, {epoch} et {progress} (avancée en %)
     epsilon : [départ, minimum, facteur multiplicatif par époque]
     target_every : pas de gradient entre deux copies du modèle dans le réseau cible (1 = pas de réseau cible)
@@ -209,12 +211,12 @@ def _train_dqn_replay(
         LOSSES.append(sum_loss / max(updates, 1))
 
         if e % freq == 0:
-            torch.save(model.state_dict(), os.path.join(model_path, label(e, mean_progress) + ".pth"))
+            torch.save({"weights": model.state_dict(), "params": params}, os.path.join(model_path, label(e, mean_progress) + ".pth"))
 
         if mean_reward > best_reward:
             best_reward = mean_reward
             best = os.path.join(model_path, label(e, mean_progress) + "_best.pth")
-            torch.save(model.state_dict(), best)
+            torch.save({"weights": model.state_dict(), "params": params}, best)
             if previous_best not in (None, best):
                 os.remove(previous_best)
             previous_best = best
