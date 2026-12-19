@@ -56,12 +56,15 @@ PARAMS = {
     "Sorties": {
         "freq": 10,                   # époques entre deux sauvegardes (poids et GIF)
         "model_path": "checkpoints",
-        "plots_path": "gifs",
-        # nom des poids et des GIF, sans extension ; avancée moyenne pour les poids, de la partie montrée pour les GIF
+        "gifs_path": "gifs",
+        "plots_path": "plots",        # courbes de la loss et des stats, en fin d'entraînement
+        "plot_smoothing": 10,         # époques de la moyenne glissante des courbes
+        # nom des poids, GIF et courbes, sans extension ; avancée moyenne pour les poids, de la partie montrée pour les GIF
         "name": " {date:%Y-%m-%d_%Hh%M}_{model}_epoch{epoch}_{progress:.0f}pct",
         "gif_game": 0,                # numéro de la partie montrée
         "gif_every": 8,               # une image tous les gif_every pas dt
         "gif_frame_duration": 60,     # ms
+        "gif_end_pause": 1000,        # ms en plus sur la dernière image
         "gif_reduce": 2,              # image divisée par gif_reduce
         "ray_color": (0.3, 0.8, 1.0), # rayons vus par l'IA dans les GIF, None pour les cacher
         "verbose": True,

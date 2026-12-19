@@ -12,17 +12,20 @@ Moteur de jeu batché pour le RL : B parties en parallèle, une voiture par circ
   utilisables comme observations ; ce qui dépasse du circuit est en off_color.
 - save_gif : une partie est la suite des images de la trajectoire, enregistrée en GIF.
 
-Seules les positions et caps sont gardés à chaque pas : les images de la partie sont
+Seuls les positions, caps et vitesses sont gardés à chaque pas : les images de la partie sont
 recalculées à la demande, ce qui garde une mémoire minuscule même avec un grand batch.
 """
+import math
 from collections.abc import Callable
 from typing import Literal
 
 import torch
 from PIL import Image, ImageDraw
 
+from game.config import PIXELS_PER_METER
 from game.objects.car import Car
 from game.objects.circuit import Circuit
+from game.objects.speedometer import speedometer
 
 
 class Engine:
@@ -73,7 +76,7 @@ class Engine:
         self.time = torch.zeros_like(heading)
         self.crashed = torch.zeros_like(heading, dtype=torch.bool)
         self.finished = torch.zeros_like(heading, dtype=torch.bool)
-        self.history = [(self.car.position, self.car.heading)]
+        self.history = [(self.car.position, self.car.heading, self.car.speed)]
 
     def step(self, throttle: torch.Tensor, steer: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
         """Avance d'un pas les parties en cours avec throttle (B,) et steer (B,) ; renvoie crashed (B,) et finished (B,)."""
@@ -86,7 +89,7 @@ class Engine:
         self.finished = self.finished | (running & arrived)
         self.crashed = self.crashed | (running & ~self.finished & self.car.off_track(self.circuit.track))
 
-        self.history.append((self.car.position, self.car.heading))
+        self.history.append((self.car.position, self.car.heading, self.car.speed))
 
         return self.crashed, self.finished
 
@@ -112,10 +115,13 @@ class Engine:
 
         return self.car.paint(view, self.car.position - corner, self.car.heading, self.car_color)
 
-    def save_gif(self, index: int, path: str, every: int, frame_duration: int, reduce: int = 1,
+    def save_gif(self, index: int, path: str, every: int, frame_duration: int, reduce: int = 1, end_pause: int = 0,
                  ray_ends: Callable | None = None, ray_color: tuple[float, float, float] | None = None) -> None:
         """
         Enregistre en GIF la partie numéro index, une image tous les every pas, frame_duration ms par image, taille divisée par reduce.
+
+        S'arrête avec cette partie, même si d'autres du lot continuent ; la dernière image reste end_pause ms de plus.
+        Sous le circuit, un compteur à aiguille donne la vitesse de la voiture à cet instant, de 0 à sa vitesse de pointe.
 
         Si ray_color est donné, trace les rayons de la voiture : ray_ends(track, position, heading) renvoie leurs bouts (1, n, 2).
         """
@@ -125,18 +131,31 @@ class Engine:
         pixels = lambda points: [tuple(p) for p in (points / reduce).tolist()]
         car_color = tuple(self.car_color.tolist())
 
-        def draw(position: torch.Tensor, heading: torch.Tensor) -> Image.Image:
-            """Image du circuit avec les rayons puis la voiture par-dessus."""
+        kmh = 3.6 / PIXELS_PER_METER
+        top_speed = math.sqrt(self.car.max_accel / self.car.drag) * kmh
+        board = Image.new("RGB", (background.width, background.height + background.height // 4), (25, 25, 25))
+        board.paste(background)
 
-            frame = background.copy()
+        def draw(position: torch.Tensor, heading: torch.Tensor, speed: torch.Tensor) -> Image.Image:
+            """Image du circuit avec les rayons, la voiture par-dessus et le compteur dessous."""
+
+            frame = board.copy()
             pen = ImageDraw.Draw(frame)
             if ray_color is not None:
                 center = pixels(position)[0]
                 for end in pixels(ray_ends(self.circuit.track[one], position, heading)[0]):
                     pen.line([center, end], fill=tuple(round(c * 255) for c in ray_color))
             pen.polygon(pixels(self.car.corners(position, heading)[0]), fill=car_color)
+            dial = speedometer(speed.item() * kmh, top_speed, frame.height - background.height, car_color)
+            frame.paste(dial, ((frame.width - dial.width) // 2, background.height))
 
             return frame
 
-        first, *others = [draw(p[one], h[one]) for p, h in self.history[::every]]
-        first.save(path, save_all=True, append_images=others, duration=frame_duration, loop=0)
+        steps = round(self.time[index].item() / self.car.dt)
+        states = self.history[:steps:every] + [self.history[steps]]
+        frames = [draw(p[one], h[one], v[one]) for p, h, v in states]
+        # une seule palette pour tout le GIF : en recalculer une par image prenait l'essentiel du temps
+        palette = frames[0].quantize()
+        first, *others = [frame.quantize(palette=palette, dither=Image.Dither.NONE) for frame in frames]
+        durations = [frame_duration] * len(others) + [frame_duration + end_pause]
+        first.save(path, save_all=True, append_images=others, duration=durations, loop=0)

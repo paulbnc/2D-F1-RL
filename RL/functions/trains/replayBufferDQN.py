@@ -8,6 +8,7 @@ import torch
 
 from RL.functions.losses.dqn import dqnLoss
 from utils.log import _log
+from utils.plots import plot_stats
 from game.config import PIXELS_PER_METER
 
 
@@ -31,11 +32,14 @@ def _train_dqn_replay(
                     new_circuits_every:list,
                     freq:int,
                     model_path:str,
+                    gifs_path:str,
                     plots_path:str,
+                    plot_smoothing:int,
                     name:str,
                     gif_game:int,
                     gif_every:int,
                     gif_frame_duration:int,
+                    gif_end_pause:int,
                     gif_reduce:int,
                     ray_color:tuple,
                     verbose:bool=True,
@@ -62,6 +66,7 @@ def _train_dqn_replay(
     N : taille du replay buffer ; batch_size : transitions tirées par pas de gradient
 
     Chaque époque écrit son GIF et efface le précédent, sauf si l'époque du précédent est un multiple de freq.
+    À la fin, ou si l'entraînement est arrêté avant, les courbes de toutes les stats vont dans plots_path.
     on_epoch(stats) est appelé à la fin de chaque époque ; stop() est testé à chaque décision.
     '''
 
@@ -71,8 +76,8 @@ def _train_dqn_replay(
 
     assert N >= B, f"le replay buffer (N={N}) doit contenir au moins une transition par partie ({B})"
     assert 0 <= gif_game < B, f"gif_game={gif_game} doit être entre 0 et {B - 1}"
-    assert min(max_steps, action_repeat, *new_circuits_every, target_every, freq, gif_every, gif_reduce) >= 1, \
-        "max_steps, action_repeat, new_circuits_every, target_every, freq, gif_every et gif_reduce doivent valoir au moins 1"
+    assert min(max_steps, action_repeat, *new_circuits_every, target_every, freq, gif_every, gif_reduce, plot_smoothing) >= 1, \
+        "max_steps, action_repeat, new_circuits_every, target_every, freq, gif_every, gif_reduce et plot_smoothing doivent valoir au moins 1"
 
     date = datetime.now()   # fixée au lancement : tous les fichiers d'un entraînement ont la même
 
@@ -84,7 +89,7 @@ def _train_dqn_replay(
     top_speed = math.sqrt(engine.car.max_accel / engine.car.drag)
 
     os.makedirs(model_path, exist_ok=True)
-    os.makedirs(plots_path, exist_ok=True)
+    os.makedirs(gifs_path, exist_ok=True)
 
     log_file = os.path.join(model_path, "console.txt")
     _log(f"\n\nentraînement REPLAY\nmodel : {model}\noptimizer : {optimizer}", log_file, verbose)
@@ -94,6 +99,7 @@ def _train_dqn_replay(
     total_updates = 0
 
     LOSSES = []
+    history = []
     temps = []
     best_reward = -float('inf')
     previous_gif = None
@@ -213,8 +219,8 @@ def _train_dqn_replay(
                 os.remove(previous_best)
             previous_best = best
 
-        gif = os.path.join(plots_path, label(e, progress[gif_game].item()) + ".gif")
-        engine.save_gif(gif_game, gif, gif_every, gif_frame_duration, gif_reduce, ray_ends, ray_color)
+        gif = os.path.join(gifs_path, label(e, progress[gif_game].item()) + ".gif")
+        engine.save_gif(gif_game, gif, gif_every, gif_frame_duration, gif_reduce, gif_end_pause, ray_ends, ray_color)
         if previous_gif not in (None, gif) and (e - 1) % freq != 0:
             os.remove(previous_gif)
         previous_gif = gif
@@ -241,9 +247,15 @@ def _train_dqn_replay(
              f" | arrivées {stats['finished']:.0%} | sorties {stats['crashed']:.0%} | epsilon {epsilon_current:.3f}"
              f" | circuits {circuits_age}/{circuits_every}"
              f" | {temps[-1]:.1f} s, reste {stats['remaining']/60:.0f} min", log_file, verbose)
+        history.append(stats)
         on_epoch(stats)
 
         epsilon_current = max(epsilon[1], epsilon_current * epsilon[2])
+
+    if history:
+        plot = os.path.join(plots_path, label(history[-1]["epoch"], history[-1]["progress"]) + ".png")
+        plot_stats(history, plot, f"{type(model).__name__}, {date:%d/%m/%Y %H:%M}, {len(history)} époques", plot_smoothing)
+        _log(f"\ncourbes : {plot}", log_file, verbose)
 
     _log("\nentraînement terminé\n", log_file, verbose)
 

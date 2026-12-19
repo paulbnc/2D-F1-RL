@@ -28,3 +28,232 @@ EPOCH 1/200 | loss 0.0060 | récompense -2.38 | distance 84 px | avancée 4% | v
 EPOCH 2/200 | loss 0.0071 | récompense -1.80 | distance 74 px | avancée 3% | vitesse 8 km/h | arrivées 0% | sorties 100% | epsilon 0.900 | 3.1 s, reste 13 min
 EPOCH 3/200 | loss 0.0081 | récompense -1.95 | distance 60 px | avancée 3% | vitesse 7 km/h | arrivées 0% | sorties 100% | epsilon 0.810 | 1.8 s, reste 10 min
 EPOCH 4/200 | loss 0.0063 | récompense -2.96 | distance 67 px | avancée 3% | vitesse 4 km/h | arrivées 0% | sorties 100% | epsilon 0.729 | 2.9 s, reste 10 min
+
+
+entraînement REPLAY
+model : MLP(
+  (net): Sequential(
+    (0): Linear(in_features=16, out_features=128, bias=True)
+    (1): ReLU()
+    (2): Linear(in_features=128, out_features=128, bias=True)
+    (3): ReLU()
+    (4): Linear(in_features=128, out_features=15, bias=True)
+  )
+)
+optimizer : Adam (
+Parameter Group 0
+    amsgrad: False
+    betas: (0.9, 0.999)
+    capturable: False
+    decoupled_weight_decay: False
+    differentiable: False
+    eps: 1e-08
+    foreach: None
+    fused: None
+    lr: 0.0005
+    maximize: False
+    weight_decay: 0
+)
+EPOCH 1/200 | loss 0.0042 | récompense -2.38 | distance 84 px | avancée 4% | vitesse 7 km/h | arrivées 0% | sorties 100% | epsilon 1.000 | circuits 1/20 | 2.8 s, reste 9 min
+EPOCH 2/200 | loss 0.0051 | récompense -1.91 | distance 70 px | avancée 3% | vitesse 8 km/h | arrivées 0% | sorties 100% | epsilon 0.900 | circuits 2/18 | 1.2 s, reste 7 min
+EPOCH 3/200 | loss 0.0060 | récompense -1.72 | distance 69 px | avancée 3% | vitesse 8 km/h | arrivées 0% | sorties 100% | epsilon 0.810 | circuits 3/18 | 1.1 s, reste 6 min
+EPOCH 4/200 | loss 0.0056 | récompense -1.66 | distance 68 px | avancée 3% | vitesse 9 km/h | arrivées 0% | sorties 100% | epsilon 0.729 | circuits 4/18 | 0.9 s, reste 5 min
+EPOCH 5/200 | loss 0.0054 | récompense -1.40 | distance 92 px | avancée 4% | vitesse 11 km/h | arrivées 0% | sorties 100% | epsilon 0.656 | circuits 5/18 | 0.8 s, reste 4 min
+EPOCH 6/200 | loss 0.0057 | récompense -1.22 | distance 83 px | avancée 4% | vitesse 13 km/h | arrivées 0% | sorties 100% | epsilon 0.590 | circuits 6/18 | 1.0 s, reste 4 min
+EPOCH 7/200 | loss 0.0055 | récompense -1.54 | distance 97 px | avancée 4% | vitesse 10 km/h | arrivées 0% | sorties 100% | epsilon 0.531 | circuits 7/18 | 0.9 s, reste 4 min
+EPOCH 8/200 | loss 0.0048 | récompense -1.79 | distance 75 px | avancée 3% | vitesse 8 km/h | arrivées 0% | sorties 100% | epsilon 0.478 | circuits 8/18 | 1.1 s, reste 4 min
+EPOCH 9/200 | loss 0.0041 | récompense -0.81 | distance 147 px | avancée 6% | vitesse 15 km/h | arrivées 0% | sorties 100% | epsilon 0.430 | circuits 9/18 | 1.1 s, reste 4 min
+EPOCH 10/200 | loss 0.0039 | récompense 0.13 | distance 232 px | avancée 9% | vitesse 20 km/h | arrivées 0% | sorties 100% | epsilon 0.387 | circuits 10/17 | 1.4 s, reste 4 min
+EPOCH 11/200 | loss 0.0035 | récompense -0.05 | distance 180 px | avancée 8% | vitesse 21 km/h | arrivées 0% | sorties 100% | epsilon 0.349 | circuits 11/15 | 1.3 s, reste 4 min
+EPOCH 12/200 | loss 0.0033 | récompense 1.11 | distance 265 px | avancée 11% | vitesse 28 km/h | arrivées 0% | sorties 100% | epsilon 0.314 | circuits 12/16 | 1.3 s, reste 4 min
+EPOCH 13/200 | loss 0.0033 | récompense 2.36 | distance 297 px | avancée 12% | vitesse 54 km/h | arrivées 0% | sorties 100% | epsilon 0.282 | circuits 13/15 | 1.1 s, reste 4 min
+EPOCH 14/200 | loss 0.0034 | récompense 2.81 | distance 315 px | avancée 12% | vitesse 56 km/h | arrivées 0% | sorties 100% | epsilon 0.254 | circuits 14/14 | 0.9 s, reste 4 min
+EPOCH 15/200 | loss 0.0030 | récompense 2.38 | distance 281 px | avancée 11% | vitesse 65 km/h | arrivées 0% | sorties 100% | epsilon 0.229 | circuits 1/14 | 1.7 s, reste 4 min
+EPOCH 16/200 | loss 0.0030 | récompense 2.10 | distance 258 px | avancée 10% | vitesse 64 km/h | arrivées 0% | sorties 100% | epsilon 0.206 | circuits 2/14 | 0.3 s, reste 4 min
+EPOCH 17/200 | loss 0.0029 | récompense 2.41 | distance 284 px | avancée 11% | vitesse 65 km/h | arrivées 0% | sorties 100% | epsilon 0.185 | circuits 3/15 | 0.4 s, reste 3 min
+EPOCH 18/200 | loss 0.0033 | récompense 2.04 | distance 254 px | avancée 10% | vitesse 65 km/h | arrivées 0% | sorties 100% | epsilon 0.167 | circuits 4/14 | 0.3 s, reste 3 min
+EPOCH 19/200 | loss 0.0031 | récompense 2.42 | distance 279 px | avancée 11% | vitesse 67 km/h | arrivées 0% | sorties 100% | epsilon 0.150 | circuits 5/15 | 0.3 s, reste 3 min
+EPOCH 20/200 | loss 0.0029 | récompense 2.94 | distance 309 px | avancée 12% | vitesse 72 km/h | arrivées 0% | sorties 100% | epsilon 0.135 | circuits 6/14 | 0.4 s, reste 3 min
+EPOCH 21/200 | loss 0.0033 | récompense 2.42 | distance 271 px | avancée 11% | vitesse 70 km/h | arrivées 0% | sorties 100% | epsilon 0.122 | circuits 7/14 | 0.3 s, reste 3 min
+EPOCH 22/200 | loss 0.0032 | récompense 2.76 | distance 289 px | avancée 12% | vitesse 74 km/h | arrivées 0% | sorties 100% | epsilon 0.109 | circuits 8/14 | 0.3 s, reste 3 min
+EPOCH 23/200 | loss 0.0033 | récompense 2.44 | distance 271 px | avancée 11% | vitesse 70 km/h | arrivées 0% | sorties 100% | epsilon 0.098 | circuits 9/14 | 0.3 s, reste 3 min
+EPOCH 24/200 | loss 0.0032 | récompense 2.91 | distance 298 px | avancée 12% | vitesse 75 km/h | arrivées 0% | sorties 100% | epsilon 0.089 | circuits 10/14 | 0.3 s, reste 3 min
+EPOCH 25/200 | loss 0.0029 | récompense 2.92 | distance 302 px | avancée 12% | vitesse 75 km/h | arrivées 0% | sorties 100% | epsilon 0.080 | circuits 11/14 | 0.3 s, reste 3 min
+EPOCH 26/200 | loss 0.0031 | récompense 2.67 | distance 281 px | avancée 11% | vitesse 74 km/h | arrivées 0% | sorties 100% | epsilon 0.072 | circuits 12/14 | 0.3 s, reste 2 min
+EPOCH 27/200 | loss 0.0033 | récompense 3.07 | distance 307 px | avancée 12% | vitesse 76 km/h | arrivées 0% | sorties 100% | epsilon 0.065 | circuits 13/14 | 0.3 s, reste 2 min
+EPOCH 28/200 | loss 0.0035 | récompense 3.24 | distance 323 px | avancée 13% | vitesse 77 km/h | arrivées 0% | sorties 100% | epsilon 0.058 | circuits 14/14 | 0.3 s, reste 2 min
+EPOCH 29/200 | loss 0.0035 | récompense 4.39 | distance 374 px | avancée 14% | vitesse 86 km/h | arrivées 0% | sorties 100% | epsilon 0.052 | circuits 1/14 | 1.4 s, reste 2 min
+EPOCH 30/200 | loss 0.0033 | récompense 4.37 | distance 366 px | avancée 14% | vitesse 88 km/h | arrivées 0% | sorties 100% | epsilon 0.047 | circuits 2/13 | 0.4 s, reste 2 min
+EPOCH 31/200 | loss 0.0036 | récompense 5.53 | distance 449 px | avancée 17% | vitesse 89 km/h | arrivées 0% | sorties 100% | epsilon 0.042 | circuits 3/13 | 0.4 s, reste 2 min
+EPOCH 32/200 | loss 0.0036 | récompense 4.94 | distance 409 px | avancée 16% | vitesse 88 km/h | arrivées 0% | sorties 100% | epsilon 0.038 | circuits 4/12 | 0.6 s, reste 2 min
+EPOCH 33/200 | loss 0.0033 | récompense 4.31 | distance 365 px | avancée 14% | vitesse 87 km/h | arrivées 0% | sorties 100% | epsilon 0.034 | circuits 5/12 | 0.3 s, reste 2 min
+EPOCH 34/200 | loss 0.0036 | récompense 4.60 | distance 389 px | avancée 15% | vitesse 87 km/h | arrivées 0% | sorties 100% | epsilon 0.031 | circuits 6/13 | 0.3 s, reste 2 min
+EPOCH 35/200 | loss 0.0038 | récompense 4.92 | distance 409 px | avancée 16% | vitesse 89 km/h | arrivées 0% | sorties 100% | epsilon 0.028 | circuits 7/13 | 0.3 s, reste 2 min
+EPOCH 36/200 | loss 0.0037 | récompense 4.66 | distance 386 px | avancée 15% | vitesse 90 km/h | arrivées 0% | sorties 100% | epsilon 0.025 | circuits 8/12 | 0.3 s, reste 2 min
+EPOCH 37/200 | loss 0.0035 | récompense 4.87 | distance 400 px | avancée 16% | vitesse 90 km/h | arrivées 0% | sorties 100% | epsilon 0.023 | circuits 9/13 | 0.3 s, reste 2 min
+EPOCH 38/200 | loss 0.0039 | récompense 4.94 | distance 398 px | avancée 16% | vitesse 92 km/h | arrivées 0% | sorties 100% | epsilon 0.020 | circuits 10/13 | 0.3 s, reste 2 min
+EPOCH 39/200 | loss 0.0045 | récompense 5.33 | distance 427 px | avancée 17% | vitesse 92 km/h | arrivées 0% | sorties 100% | epsilon 0.020 | circuits 11/13 | 0.3 s, reste 2 min
+EPOCH 40/200 | loss 0.0043 | récompense 5.41 | distance 436 px | avancée 17% | vitesse 91 km/h | arrivées 0% | sorties 100% | epsilon 0.020 | circuits 12/12 | 0.3 s, reste 2 min
+EPOCH 41/200 | loss 0.0044 | récompense 5.06 | distance 444 px | avancée 18% | vitesse 84 km/h | arrivées 0% | sorties 100% | epsilon 0.020 | circuits 1/12 | 2.4 s, reste 2 min
+EPOCH 42/200 | loss 0.0047 | récompense 4.88 | distance 421 px | avancée 17% | vitesse 86 km/h | arrivées 0% | sorties 100% | epsilon 0.020 | circuits 2/12 | 0.4 s, reste 2 min
+EPOCH 43/200 | loss 0.0044 | récompense 4.85 | distance 418 px | avancée 17% | vitesse 86 km/h | arrivées 0% | sorties 100% | epsilon 0.020 | circuits 3/12 | 0.4 s, reste 2 min
+EPOCH 44/200 | loss 0.0046 | récompense 4.85 | distance 424 px | avancée 18% | vitesse 84 km/h | arrivées 0% | sorties 100% | epsilon 0.020 | circuits 4/12 | 0.4 s, reste 2 min
+EPOCH 45/200 | loss 0.0053 | récompense 4.26 | distance 383 px | avancée 16% | vitesse 83 km/h | arrivées 0% | sorties 100% | epsilon 0.020 | circuits 5/12 | 0.4 s, reste 2 min
+EPOCH 46/200 | loss 0.0055 | récompense 5.25 | distance 446 px | avancée 18% | vitesse 87 km/h | arrivées 0% | sorties 100% | epsilon 0.020 | circuits 6/12 | 0.5 s, reste 2 min
+EPOCH 47/200 | loss 0.0058 | récompense 5.38 | distance 464 px | avancée 19% | vitesse 85 km/h | arrivées 0% | sorties 100% | epsilon 0.020 | circuits 7/11 | 0.8 s, reste 2 min
+EPOCH 48/200 | loss 0.0056 | récompense 5.85 | distance 499 px | avancée 21% | vitesse 85 km/h | arrivées 0% | sorties 100% | epsilon 0.020 | circuits 8/11 | 0.8 s, reste 2 min
+EPOCH 49/200 | loss 0.0069 | récompense 8.94 | distance 708 px | avancée 29% | vitesse 89 km/h | arrivées 0% | sorties 100% | epsilon 0.020 | circuits 9/11 | 1.0 s, reste 2 min
+EPOCH 50/200 | loss 0.0066 | récompense 9.51 | distance 739 px | avancée 29% | vitesse 89 km/h | arrivées 0% | sorties 100% | epsilon 0.020 | circuits 1/8 | 3.0 s, reste 2 min
+EPOCH 51/200 | loss 0.0067 | récompense 8.06 | distance 638 px | avancée 25% | vitesse 88 km/h | arrivées 0% | sorties 100% | epsilon 0.020 | circuits 2/8 | 0.8 s, reste 2 min
+EPOCH 52/200 | loss 0.0070 | récompense 8.80 | distance 702 px | avancée 28% | vitesse 87 km/h | arrivées 0% | sorties 100% | epsilon 0.020 | circuits 3/9 | 0.9 s, reste 2 min
+EPOCH 53/200 | loss 0.0070 | récompense 11.67 | distance 895 px | avancée 35% | vitesse 89 km/h | arrivées 0% | sorties 100% | epsilon 0.020 | circuits 4/9 | 1.3 s, reste 2 min
+EPOCH 54/200 | loss 0.0076 | récompense 9.53 | distance 740 px | avancée 29% | vitesse 89 km/h | arrivées 0% | sorties 100% | epsilon 0.020 | circuits 5/7 | 0.9 s, reste 2 min
+EPOCH 55/200 | loss 0.0080 | récompense 9.93 | distance 766 px | avancée 31% | vitesse 90 km/h | arrivées 0% | sorties 100% | epsilon 0.020 | circuits 6/8 | 1.0 s, reste 2 min
+EPOCH 56/200 | loss 0.0084 | récompense 12.33 | distance 941 px | avancée 37% | vitesse 89 km/h | arrivées 3% | sorties 97% | epsilon 0.020 | circuits 7/8 | 1.3 s, reste 2 min
+EPOCH 57/200 | loss 0.0091 | récompense 10.60 | distance 819 px | avancée 33% | vitesse 89 km/h | arrivées 0% | sorties 100% | epsilon 0.020 | circuits 1/7 | 2.9 s, reste 2 min
+EPOCH 58/200 | loss 0.0090 | récompense 11.48 | distance 864 px | avancée 36% | vitesse 92 km/h | arrivées 3% | sorties 97% | epsilon 0.020 | circuits 2/7 | 1.4 s, reste 2 min
+EPOCH 59/200 | loss 0.0096 | récompense 8.14 | distance 729 px | avancée 30% | vitesse 48 km/h | arrivées 0% | sorties 88% | epsilon 0.020 | circuits 3/7 | 2.7 s, reste 2 min
+EPOCH 60/200 | loss 0.0103 | récompense 11.08 | distance 838 px | avancée 34% | vitesse 90 km/h | arrivées 3% | sorties 97% | epsilon 0.020 | circuits 4/8 | 1.4 s, reste 2 min
+EPOCH 61/200 | loss 0.0106 | récompense 11.69 | distance 893 px | avancée 37% | vitesse 87 km/h | arrivées 6% | sorties 94% | epsilon 0.020 | circuits 5/7 | 1.3 s, reste 2 min
+EPOCH 62/200 | loss 0.0113 | récompense 14.18 | distance 1068 px | avancée 43% | vitesse 89 km/h | arrivées 12% | sorties 88% | epsilon 0.020 | circuits 6/7 | 1.6 s, reste 2 min
+EPOCH 63/200 | loss 0.0117 | récompense 19.64 | distance 1460 px | avancée 60% | vitesse 88 km/h | arrivées 19% | sorties 81% | epsilon 0.020 | circuits 1/6 | 3.6 s, reste 2 min
+EPOCH 64/200 | loss 0.0123 | récompense 21.60 | distance 1583 px | avancée 66% | vitesse 89 km/h | arrivées 31% | sorties 69% | epsilon 0.020 | circuits 2/3 | 1.5 s, reste 2 min
+EPOCH 65/200 | loss 0.0127 | récompense 21.30 | distance 1559 px | avancée 64% | vitesse 89 km/h | arrivées 28% | sorties 72% | epsilon 0.020 | circuits 3/3 | 1.5 s, reste 2 min
+EPOCH 66/200 | loss 0.0131 | récompense 19.38 | distance 1441 px | avancée 56% | vitesse 87 km/h | arrivées 19% | sorties 81% | epsilon 0.020 | circuits 1/3 | 4.7 s, reste 2 min
+EPOCH 67/200 | loss 0.0128 | récompense 20.87 | distance 1525 px | avancée 61% | vitesse 90 km/h | arrivées 25% | sorties 75% | epsilon 0.020 | circuits 2/4 | 1.8 s, reste 2 min
+EPOCH 68/200 | loss 0.0149 | récompense 18.89 | distance 1404 px | avancée 54% | vitesse 88 km/h | arrivées 22% | sorties 78% | epsilon 0.020 | circuits 3/3 | 1.8 s, reste 2 min
+EPOCH 69/200 | loss 0.0144 | récompense 23.52 | distance 1736 px | avancée 69% | vitesse 87 km/h | arrivées 34% | sorties 66% | epsilon 0.020 | circuits 4/4 | 1.9 s, reste 2 min
+EPOCH 70/200 | loss 0.0163 | récompense 22.83 | distance 1705 px | avancée 66% | vitesse 88 km/h | arrivées 31% | sorties 69% | epsilon 0.020 | circuits 1/3 | 3.3 s, reste 2 min
+EPOCH 71/200 | loss 0.0163 | récompense 20.94 | distance 1564 px | avancée 60% | vitesse 87 km/h | arrivées 28% | sorties 72% | epsilon 0.020 | circuits 2/3 | 1.9 s, reste 2 min
+EPOCH 72/200 | loss 0.0170 | récompense 20.05 | distance 1498 px | avancée 57% | vitesse 88 km/h | arrivées 22% | sorties 78% | epsilon 0.020 | circuits 3/3 | 1.9 s, reste 2 min
+EPOCH 73/200 | loss 0.0164 | récompense 21.52 | distance 1634 px | avancée 62% | vitesse 78 km/h | arrivées 25% | sorties 75% | epsilon 0.020 | circuits 4/4 | 2.6 s, reste 2 min
+EPOCH 74/200 | loss 0.0172 | récompense 20.75 | distance 1547 px | avancée 62% | vitesse 86 km/h | arrivées 44% | sorties 56% | epsilon 0.020 | circuits 1/3 | 3.1 s, reste 2 min
+EPOCH 75/200 | loss 0.0182 | récompense 26.92 | distance 1995 px | avancée 78% | vitesse 89 km/h | arrivées 38% | sorties 62% | epsilon 0.020 | circuits 2/3 | 1.8 s, reste 2 min
+EPOCH 76/200 | loss 0.0180 | récompense 30.10 | distance 2220 px | avancée 90% | vitesse 86 km/h | arrivées 66% | sorties 34% | epsilon 0.020 | circuits 1/2 | 3.3 s, reste 2 min
+EPOCH 77/200 | loss 0.0192 | récompense 28.02 | distance 2018 px | avancée 81% | vitesse 90 km/h | arrivées 50% | sorties 50% | epsilon 0.020 | circuits 1/1 | 3.4 s, reste 3 min
+EPOCH 78/200 | loss 0.0196 | récompense 22.53 | distance 1643 px | avancée 66% | vitesse 91 km/h | arrivées 25% | sorties 75% | epsilon 0.020 | circuits 2/2 | 1.9 s, reste 2 min
+EPOCH 79/200 | loss 0.0183 | récompense 25.47 | distance 1838 px | avancée 74% | vitesse 92 km/h | arrivées 28% | sorties 72% | epsilon 0.020 | circuits 3/3 | 1.9 s, reste 2 min
+EPOCH 80/200 | loss 0.0187 | récompense 26.22 | distance 1884 px | avancée 74% | vitesse 92 km/h | arrivées 38% | sorties 62% | epsilon 0.020 | circuits 1/2 | 3.4 s, reste 3 min
+EPOCH 81/200 | loss 0.0191 | récompense 22.27 | distance 1603 px | avancée 63% | vitesse 92 km/h | arrivées 28% | sorties 72% | epsilon 0.020 | circuits 2/2 | 1.6 s, reste 3 min
+EPOCH 82/200 | loss 0.0198 | récompense 20.16 | distance 1480 px | avancée 57% | vitesse 92 km/h | arrivées 9% | sorties 91% | epsilon 0.020 | circuits 3/3 | 1.9 s, reste 3 min
+EPOCH 83/200 | loss 0.0192 | récompense 22.85 | distance 1643 px | avancée 64% | vitesse 92 km/h | arrivées 34% | sorties 66% | epsilon 0.020 | circuits 4/4 | 1.9 s, reste 3 min
+EPOCH 84/200 | loss 0.0186 | récompense 22.44 | distance 1653 px | avancée 68% | vitesse 90 km/h | arrivées 25% | sorties 75% | epsilon 0.020 | circuits 1/3 | 2.8 s, reste 3 min
+EPOCH 85/200 | loss 0.0186 | récompense 26.09 | distance 1880 px | avancée 77% | vitesse 90 km/h | arrivées 50% | sorties 50% | epsilon 0.020 | circuits 2/3 | 1.7 s, reste 3 min
+EPOCH 86/200 | loss 0.0190 | récompense 24.52 | distance 1786 px | avancée 73% | vitesse 87 km/h | arrivées 34% | sorties 66% | epsilon 0.020 | circuits 1/2 | 2.8 s, reste 3 min
+EPOCH 87/200 | loss 0.0187 | récompense 26.14 | distance 1878 px | avancée 78% | vitesse 90 km/h | arrivées 47% | sorties 53% | epsilon 0.020 | circuits 2/2 | 1.7 s, reste 3 min
+EPOCH 88/200 | loss 0.0184 | récompense 25.60 | distance 1923 px | avancée 76% | vitesse 80 km/h | arrivées 41% | sorties 53% | epsilon 0.020 | circuits 1/2 | 4.7 s, reste 3 min
+EPOCH 89/200 | loss 0.0177 | récompense 26.34 | distance 1939 px | avancée 76% | vitesse 87 km/h | arrivées 50% | sorties 50% | epsilon 0.020 | circuits 2/2 | 1.9 s, reste 3 min
+EPOCH 90/200 | loss 0.0172 | récompense 25.24 | distance 1867 px | avancée 76% | vitesse 88 km/h | arrivées 31% | sorties 69% | epsilon 0.020 | circuits 1/2 | 3.5 s, reste 3 min
+EPOCH 91/200 | loss 0.0173 | récompense 26.78 | distance 1962 px | avancée 80% | vitesse 89 km/h | arrivées 47% | sorties 53% | epsilon 0.020 | circuits 2/2 | 1.7 s, reste 3 min
+EPOCH 92/200 | loss 0.0169 | récompense 23.86 | distance 1742 px | avancée 69% | vitesse 85 km/h | arrivées 41% | sorties 59% | epsilon 0.020 | circuits 1/2 | 4.5 s, reste 3 min
+EPOCH 93/200 | loss 0.0187 | récompense 24.09 | distance 1726 px | avancée 69% | vitesse 91 km/h | arrivées 41% | sorties 59% | epsilon 0.020 | circuits 2/3 | 1.9 s, reste 3 min
+EPOCH 94/200 | loss 0.0190 | récompense 26.15 | distance 1866 px | avancée 74% | vitesse 91 km/h | arrivées 47% | sorties 53% | epsilon 0.020 | circuits 3/3 | 1.7 s, reste 3 min
+EPOCH 95/200 | loss 0.0185 | récompense 28.95 | distance 2122 px | avancée 80% | vitesse 88 km/h | arrivées 47% | sorties 53% | epsilon 0.020 | circuits 1/2 | 4.2 s, reste 3 min
+EPOCH 96/200 | loss 0.0189 | récompense 31.76 | distance 2339 px | avancée 88% | vitesse 88 km/h | arrivées 38% | sorties 62% | epsilon 0.020 | circuits 2/2 | 2.1 s, reste 3 min
+EPOCH 97/200 | loss 0.0202 | récompense 27.87 | distance 2046 px | avancée 80% | vitesse 87 km/h | arrivées 59% | sorties 41% | epsilon 0.020 | circuits 1/1 | 4.5 s, reste 3 min
+EPOCH 98/200 | loss 0.0196 | récompense 33.83 | distance 2481 px | avancée 95% | vitesse 88 km/h | arrivées 69% | sorties 31% | epsilon 0.020 | circuits 2/2 | 2.5 s, reste 3 min
+EPOCH 99/200 | loss 0.0201 | récompense 33.11 | distance 2435 px | avancée 98% | vitesse 83 km/h | arrivées 78% | sorties 16% | epsilon 0.020 | circuits 1/1 | 5.0 s, reste 3 min
+EPOCH 100/200 | loss 0.0198 | récompense 31.59 | distance 2268 px | avancée 91% | vitesse 89 km/h | arrivées 78% | sorties 22% | epsilon 0.020 | circuits 1/1 | 3.9 s, reste 3 min
+EPOCH 101/200 | loss 0.0186 | récompense 29.73 | distance 2207 px | avancée 91% | vitesse 87 km/h | arrivées 56% | sorties 44% | epsilon 0.020 | circuits 1/1 | 3.5 s, reste 3 min
+EPOCH 102/200 | loss 0.0198 | récompense 30.95 | distance 2239 px | avancée 88% | vitesse 91 km/h | arrivées 38% | sorties 62% | epsilon 0.020 | circuits 1/1 | 3.9 s, reste 3 min
+EPOCH 103/200 | loss 0.0195 | récompense 33.46 | distance 2414 px | avancée 93% | vitesse 87 km/h | arrivées 84% | sorties 12% | epsilon 0.020 | circuits 1/1 | 4.0 s, reste 3 min
+EPOCH 104/200 | loss 0.0190 | récompense 31.74 | distance 2325 px | avancée 92% | vitesse 84 km/h | arrivées 75% | sorties 22% | epsilon 0.020 | circuits 1/1 | 4.7 s, reste 3 min
+EPOCH 105/200 | loss 0.0187 | récompense 31.48 | distance 2316 px | avancée 92% | vitesse 86 km/h | arrivées 69% | sorties 31% | epsilon 0.020 | circuits 1/1 | 3.7 s, reste 3 min
+EPOCH 106/200 | loss 0.0192 | récompense 33.33 | distance 2391 px | avancée 90% | vitesse 89 km/h | arrivées 72% | sorties 28% | epsilon 0.020 | circuits 1/1 | 5.0 s, reste 3 min
+EPOCH 107/200 | loss 0.0182 | récompense 32.23 | distance 2346 px | avancée 93% | vitesse 87 km/h | arrivées 75% | sorties 25% | epsilon 0.020 | circuits 1/1 | 4.2 s, reste 3 min
+EPOCH 108/200 | loss 0.0193 | récompense 31.19 | distance 2298 px | avancée 89% | vitesse 86 km/h | arrivées 59% | sorties 41% | epsilon 0.020 | circuits 1/1 | 4.6 s, reste 3 min
+EPOCH 109/200 | loss 0.0179 | récompense 28.90 | distance 2152 px | avancée 86% | vitesse 83 km/h | arrivées 38% | sorties 56% | epsilon 0.020 | circuits 1/1 | 5.0 s, reste 3 min
+EPOCH 110/200 | loss 0.0174 | récompense 27.20 | distance 1970 px | avancée 79% | vitesse 89 km/h | arrivées 59% | sorties 41% | epsilon 0.020 | circuits 2/2 | 1.9 s, reste 3 min
+EPOCH 111/200 | loss 0.0171 | récompense 30.83 | distance 2220 px | avancée 86% | vitesse 89 km/h | arrivées 66% | sorties 34% | epsilon 0.020 | circuits 1/2 | 4.2 s, reste 3 min
+EPOCH 112/200 | loss 0.0170 | récompense 28.98 | distance 2102 px | avancée 81% | vitesse 90 km/h | arrivées 53% | sorties 47% | epsilon 0.020 | circuits 2/2 | 2.1 s, reste 3 min
+EPOCH 113/200 | loss 0.0173 | récompense 31.12 | distance 2257 px | avancée 89% | vitesse 89 km/h | arrivées 62% | sorties 38% | epsilon 0.020 | circuits 1/2 | 4.0 s, reste 3 min
+EPOCH 114/200 | loss 0.0174 | récompense 33.40 | distance 2424 px | avancée 93% | vitesse 88 km/h | arrivées 72% | sorties 28% | epsilon 0.020 | circuits 1/1 | 6.3 s, reste 3 min
+EPOCH 115/200 | loss 0.0178 | récompense 30.25 | distance 2225 px | avancée 85% | vitesse 88 km/h | arrivées 56% | sorties 44% | epsilon 0.020 | circuits 1/1 | 4.3 s, reste 3 min
+EPOCH 116/200 | loss 0.0186 | récompense 32.78 | distance 2385 px | avancée 91% | vitesse 88 km/h | arrivées 75% | sorties 25% | epsilon 0.020 | circuits 2/2 | 2.6 s, reste 3 min
+EPOCH 117/200 | loss 0.0184 | récompense 29.62 | distance 2182 px | avancée 87% | vitesse 88 km/h | arrivées 53% | sorties 47% | epsilon 0.020 | circuits 1/1 | 4.2 s, reste 3 min
+EPOCH 118/200 | loss 0.0182 | récompense 29.33 | distance 2168 px | avancée 84% | vitesse 85 km/h | arrivées 59% | sorties 41% | epsilon 0.020 | circuits 1/1 | 4.8 s, reste 3 min
+EPOCH 119/200 | loss 0.0194 | récompense 30.53 | distance 2233 px | avancée 86% | vitesse 88 km/h | arrivées 62% | sorties 38% | epsilon 0.020 | circuits 2/2 | 2.2 s, reste 3 min
+EPOCH 120/200 | loss 0.0200 | récompense 30.92 | distance 2264 px | avancée 91% | vitesse 87 km/h | arrivées 81% | sorties 19% | epsilon 0.020 | circuits 1/2 | 4.3 s, reste 3 min
+EPOCH 121/200 | loss 0.0202 | récompense 25.99 | distance 1898 px | avancée 76% | vitesse 88 km/h | arrivées 56% | sorties 44% | epsilon 0.020 | circuits 1/1 | 4.1 s, reste 3 min
+EPOCH 122/200 | loss 0.0194 | récompense 31.53 | distance 2286 px | avancée 94% | vitesse 88 km/h | arrivées 75% | sorties 25% | epsilon 0.020 | circuits 2/2 | 1.9 s, reste 3 min
+EPOCH 123/200 | loss 0.0197 | récompense 31.50 | distance 2308 px | avancée 92% | vitesse 87 km/h | arrivées 75% | sorties 25% | epsilon 0.020 | circuits 1/1 | 4.1 s, reste 3 min
+EPOCH 124/200 | loss 0.0196 | récompense 30.44 | distance 2190 px | avancée 84% | vitesse 90 km/h | arrivées 72% | sorties 28% | epsilon 0.020 | circuits 1/1 | 4.1 s, reste 3 min
+EPOCH 125/200 | loss 0.0191 | récompense 30.65 | distance 2228 px | avancée 86% | vitesse 86 km/h | arrivées 69% | sorties 28% | epsilon 0.020 | circuits 2/2 | 2.9 s, reste 3 min
+EPOCH 126/200 | loss 0.0181 | récompense 31.42 | distance 2294 px | avancée 91% | vitesse 87 km/h | arrivées 75% | sorties 25% | epsilon 0.020 | circuits 1/2 | 4.0 s, reste 3 min
+EPOCH 127/200 | loss 0.0188 | récompense 31.74 | distance 2323 px | avancée 90% | vitesse 87 km/h | arrivées 78% | sorties 22% | epsilon 0.020 | circuits 1/1 | 4.0 s, reste 3 min
+EPOCH 128/200 | loss 0.0182 | récompense 35.48 | distance 2596 px | avancée 100% | vitesse 87 km/h | arrivées 81% | sorties 19% | epsilon 0.020 | circuits 1/1 | 4.2 s, reste 2 min
+EPOCH 129/200 | loss 0.0180 | récompense 30.93 | distance 2273 px | avancée 90% | vitesse 87 km/h | arrivées 62% | sorties 38% | epsilon 0.020 | circuits 1/1 | 5.6 s, reste 2 min
+EPOCH 130/200 | loss 0.0183 | récompense 28.85 | distance 2167 px | avancée 88% | vitesse 85 km/h | arrivées 53% | sorties 47% | epsilon 0.020 | circuits 1/1 | 4.2 s, reste 2 min
+EPOCH 131/200 | loss 0.0175 | récompense 30.29 | distance 2197 px | avancée 87% | vitesse 89 km/h | arrivées 62% | sorties 38% | epsilon 0.020 | circuits 1/1 | 5.2 s, reste 2 min
+EPOCH 132/200 | loss 0.0169 | récompense 34.18 | distance 2511 px | avancée 100% | vitesse 87 km/h | arrivées 78% | sorties 22% | epsilon 0.020 | circuits 1/1 | 3.7 s, reste 2 min
+EPOCH 133/200 | loss 0.0165 | récompense 31.04 | distance 2262 px | avancée 90% | vitesse 87 km/h | arrivées 75% | sorties 25% | epsilon 0.020 | circuits 1/1 | 4.0 s, reste 2 min
+EPOCH 134/200 | loss 0.0184 | récompense 32.77 | distance 2395 px | avancée 92% | vitesse 84 km/h | arrivées 75% | sorties 19% | epsilon 0.020 | circuits 1/1 | 5.2 s, reste 2 min
+EPOCH 135/200 | loss 0.0178 | récompense 29.81 | distance 2197 px | avancée 82% | vitesse 86 km/h | arrivées 66% | sorties 34% | epsilon 0.020 | circuits 1/1 | 5.0 s, reste 2 min
+EPOCH 136/200 | loss 0.0175 | récompense 32.25 | distance 2359 px | avancée 88% | vitesse 86 km/h | arrivées 72% | sorties 28% | epsilon 0.020 | circuits 2/2 | 2.5 s, reste 2 min
+EPOCH 137/200 | loss 0.0183 | récompense 32.91 | distance 2417 px | avancée 91% | vitesse 85 km/h | arrivées 75% | sorties 22% | epsilon 0.020 | circuits 1/1 | 5.0 s, reste 2 min
+EPOCH 138/200 | loss 0.0189 | récompense 29.86 | distance 2232 px | avancée 84% | vitesse 83 km/h | arrivées 59% | sorties 38% | epsilon 0.020 | circuits 1/1 | 5.3 s, reste 2 min
+EPOCH 139/200 | loss 0.0186 | récompense 26.18 | distance 1986 px | avancée 77% | vitesse 86 km/h | arrivées 38% | sorties 62% | epsilon 0.020 | circuits 2/2 | 2.2 s, reste 2 min
+EPOCH 140/200 | loss 0.0188 | récompense 28.04 | distance 2070 px | avancée 81% | vitesse 87 km/h | arrivées 56% | sorties 44% | epsilon 0.020 | circuits 1/2 | 3.8 s, reste 2 min
+EPOCH 141/200 | loss 0.0195 | récompense 27.37 | distance 2036 px | avancée 81% | vitesse 85 km/h | arrivées 53% | sorties 47% | epsilon 0.020 | circuits 2/2 | 1.7 s, reste 2 min
+EPOCH 142/200 | loss 0.0205 | récompense 32.45 | distance 2329 px | avancée 90% | vitesse 89 km/h | arrivées 78% | sorties 22% | epsilon 0.020 | circuits 1/2 | 3.6 s, reste 2 min
+EPOCH 143/200 | loss 0.0212 | récompense 33.08 | distance 2380 px | avancée 92% | vitesse 90 km/h | arrivées 72% | sorties 28% | epsilon 0.020 | circuits 1/1 | 3.5 s, reste 2 min
+EPOCH 144/200 | loss 0.0213 | récompense 31.64 | distance 2330 px | avancée 92% | vitesse 86 km/h | arrivées 75% | sorties 25% | epsilon 0.020 | circuits 1/1 | 4.1 s, reste 2 min
+EPOCH 145/200 | loss 0.0209 | récompense 30.61 | distance 2264 px | avancée 89% | vitesse 86 km/h | arrivées 66% | sorties 34% | epsilon 0.020 | circuits 1/1 | 3.6 s, reste 2 min
+EPOCH 146/200 | loss 0.0209 | récompense 35.17 | distance 2588 px | avancée 95% | vitesse 84 km/h | arrivées 72% | sorties 25% | epsilon 0.020 | circuits 1/1 | 6.0 s, reste 2 min
+EPOCH 147/200 | loss 0.0204 | récompense 34.62 | distance 2550 px | avancée 97% | vitesse 83 km/h | arrivées 69% | sorties 25% | epsilon 0.020 | circuits 1/1 | 5.0 s, reste 2 min
+EPOCH 148/200 | loss 0.0188 | récompense 32.36 | distance 2394 px | avancée 92% | vitesse 81 km/h | arrivées 75% | sorties 19% | epsilon 0.020 | circuits 1/1 | 4.9 s, reste 2 min
+EPOCH 149/200 | loss 0.0180 | récompense 33.32 | distance 2426 px | avancée 94% | vitesse 85 km/h | arrivées 78% | sorties 19% | epsilon 0.020 | circuits 1/1 | 5.0 s, reste 2 min
+EPOCH 150/200 | loss 0.0180 | récompense 35.04 | distance 2514 px | avancée 96% | vitesse 90 km/h | arrivées 72% | sorties 28% | epsilon 0.020 | circuits 1/1 | 5.0 s, reste 2 min
+EPOCH 151/200 | loss 0.0162 | récompense 33.41 | distance 2435 px | avancée 98% | vitesse 87 km/h | arrivées 91% | sorties 9% | epsilon 0.020 | circuits 1/1 | 3.7 s, reste 2 min
+EPOCH 152/200 | loss 0.0167 | récompense 30.36 | distance 2197 px | avancée 88% | vitesse 90 km/h | arrivées 62% | sorties 38% | epsilon 0.020 | circuits 1/1 | 4.1 s, reste 2 min
+EPOCH 153/200 | loss 0.0185 | récompense 30.83 | distance 2254 px | avancée 89% | vitesse 87 km/h | arrivées 78% | sorties 22% | epsilon 0.020 | circuits 1/1 | 3.7 s, reste 2 min
+EPOCH 154/200 | loss 0.0192 | récompense 30.61 | distance 2230 px | avancée 90% | vitesse 87 km/h | arrivées 69% | sorties 31% | epsilon 0.020 | circuits 1/1 | 3.4 s, reste 2 min
+EPOCH 155/200 | loss 0.0205 | récompense 27.87 | distance 2021 px | avancée 79% | vitesse 88 km/h | arrivées 56% | sorties 44% | epsilon 0.020 | circuits 1/1 | 4.8 s, reste 2 min
+EPOCH 156/200 | loss 0.0222 | récompense 27.07 | distance 1956 px | avancée 75% | vitesse 89 km/h | arrivées 53% | sorties 47% | epsilon 0.020 | circuits 2/2 | 2.1 s, reste 2 min
+EPOCH 157/200 | loss 0.0220 | récompense 24.44 | distance 1788 px | avancée 67% | vitesse 90 km/h | arrivées 38% | sorties 62% | epsilon 0.020 | circuits 1/2 | 4.4 s, reste 2 min
+EPOCH 158/200 | loss 0.0223 | récompense 27.12 | distance 1998 px | avancée 74% | vitesse 85 km/h | arrivées 53% | sorties 47% | epsilon 0.020 | circuits 2/3 | 2.5 s, reste 2 min
+EPOCH 159/200 | loss 0.0224 | récompense 27.29 | distance 1970 px | avancée 77% | vitesse 90 km/h | arrivées 50% | sorties 50% | epsilon 0.020 | circuits 1/2 | 3.8 s, reste 2 min
+EPOCH 160/200 | loss 0.0240 | récompense 31.44 | distance 2277 px | avancée 89% | vitesse 87 km/h | arrivées 66% | sorties 31% | epsilon 0.020 | circuits 2/2 | 2.9 s, reste 2 min
+EPOCH 161/200 | loss 0.0246 | récompense 28.71 | distance 2106 px | avancée 83% | vitesse 88 km/h | arrivées 62% | sorties 38% | epsilon 0.020 | circuits 1/1 | 3.6 s, reste 2 min
+EPOCH 162/200 | loss 0.0256 | récompense 31.84 | distance 2342 px | avancée 92% | vitesse 84 km/h | arrivées 69% | sorties 31% | epsilon 0.020 | circuits 2/2 | 2.3 s, reste 2 min
+EPOCH 163/200 | loss 0.0239 | récompense 32.51 | distance 2378 px | avancée 92% | vitesse 86 km/h | arrivées 69% | sorties 31% | epsilon 0.020 | circuits 1/1 | 4.6 s, reste 2 min
+EPOCH 164/200 | loss 0.0223 | récompense 29.93 | distance 2201 px | avancée 85% | vitesse 84 km/h | arrivées 56% | sorties 41% | epsilon 0.020 | circuits 1/1 | 5.8 s, reste 2 min
+EPOCH 165/200 | loss 0.0227 | récompense 28.04 | distance 2074 px | avancée 81% | vitesse 82 km/h | arrivées 50% | sorties 44% | epsilon 0.020 | circuits 2/2 | 3.5 s, reste 1 min
+EPOCH 166/200 | loss 0.0208 | récompense 27.30 | distance 2042 px | avancée 84% | vitesse 81 km/h | arrivées 50% | sorties 47% | epsilon 0.020 | circuits 1/2 | 5.9 s, reste 1 min
+EPOCH 167/200 | loss 0.0205 | récompense 28.40 | distance 2109 px | avancée 86% | vitesse 81 km/h | arrivées 62% | sorties 31% | epsilon 0.020 | circuits 2/2 | 3.5 s, reste 1 min
+EPOCH 168/200 | loss 0.0199 | récompense 28.63 | distance 2164 px | avancée 86% | vitesse 75 km/h | arrivées 56% | sorties 31% | epsilon 0.020 | circuits 1/2 | 5.4 s, reste 1 min
+EPOCH 169/200 | loss 0.0205 | récompense 29.91 | distance 2254 px | avancée 91% | vitesse 74 km/h | arrivées 66% | sorties 19% | epsilon 0.020 | circuits 2/2 | 3.5 s, reste 1 min
+EPOCH 170/200 | loss 0.0206 | récompense 34.96 | distance 2535 px | avancée 94% | vitesse 84 km/h | arrivées 81% | sorties 12% | epsilon 0.020 | circuits 1/1 | 7.1 s, reste 1 min
+EPOCH 171/200 | loss 0.0205 | récompense 32.29 | distance 2316 px | avancée 88% | vitesse 87 km/h | arrivées 66% | sorties 31% | epsilon 0.020 | circuits 1/1 | 6.7 s, reste 1 min
+EPOCH 172/200 | loss 0.0204 | récompense 32.80 | distance 2430 px | avancée 94% | vitesse 77 km/h | arrivées 66% | sorties 19% | epsilon 0.020 | circuits 1/1 | 5.5 s, reste 1 min
+EPOCH 173/200 | loss 0.0203 | récompense 30.10 | distance 2204 px | avancée 86% | vitesse 82 km/h | arrivées 56% | sorties 41% | epsilon 0.020 | circuits 1/1 | 4.4 s, reste 1 min
+EPOCH 174/200 | loss 0.0208 | récompense 32.16 | distance 2332 px | avancée 91% | vitesse 82 km/h | arrivées 72% | sorties 22% | epsilon 0.020 | circuits 2/2 | 3.6 s, reste 1 min
+EPOCH 175/200 | loss 0.0205 | récompense 25.96 | distance 1929 px | avancée 77% | vitesse 85 km/h | arrivées 41% | sorties 59% | epsilon 0.020 | circuits 1/1 | 4.8 s, reste 1 min
+EPOCH 176/200 | loss 0.0218 | récompense 26.49 | distance 1974 px | avancée 76% | vitesse 83 km/h | arrivées 38% | sorties 59% | epsilon 0.020 | circuits 2/2 | 3.0 s, reste 1 min
+EPOCH 177/200 | loss 0.0247 | récompense 28.04 | distance 2112 px | avancée 84% | vitesse 76 km/h | arrivées 53% | sorties 34% | epsilon 0.020 | circuits 1/2 | 5.9 s, reste 1 min
+EPOCH 178/200 | loss 0.0230 | récompense 29.11 | distance 2136 px | avancée 86% | vitesse 84 km/h | arrivées 72% | sorties 28% | epsilon 0.020 | circuits 2/2 | 3.7 s, reste 1 min
+EPOCH 179/200 | loss 0.0228 | récompense 31.13 | distance 2277 px | avancée 87% | vitesse 87 km/h | arrivées 66% | sorties 34% | epsilon 0.020 | circuits 1/2 | 6.9 s, reste 1 min
+EPOCH 180/200 | loss 0.0236 | récompense 33.37 | distance 2467 px | avancée 92% | vitesse 86 km/h | arrivées 62% | sorties 38% | epsilon 0.020 | circuits 1/1 | 5.1 s, reste 1 min
+EPOCH 181/200 | loss 0.0227 | récompense 34.27 | distance 2535 px | avancée 97% | vitesse 85 km/h | arrivées 53% | sorties 44% | epsilon 0.020 | circuits 1/1 | 6.2 s, reste 1 min
+EPOCH 182/200 | loss 0.0220 | récompense 32.70 | distance 2425 px | avancée 95% | vitesse 84 km/h | arrivées 72% | sorties 28% | epsilon 0.020 | circuits 1/1 | 5.2 s, reste 1 min
+EPOCH 183/200 | loss 0.0237 | récompense 30.68 | distance 2232 px | avancée 88% | vitesse 84 km/h | arrivées 56% | sorties 38% | epsilon 0.020 | circuits 1/1 | 5.2 s, reste 1 min
+EPOCH 184/200 | loss 0.0236 | récompense 32.42 | distance 2441 px | avancée 92% | vitesse 76 km/h | arrivées 47% | sorties 38% | epsilon 0.020 | circuits 1/1 | 5.1 s, reste 1 min
+EPOCH 185/200 | loss 0.0216 | récompense 32.43 | distance 2427 px | avancée 93% | vitesse 77 km/h | arrivées 56% | sorties 28% | epsilon 0.020 | circuits 1/1 | 4.3 s, reste 1 min
+EPOCH 186/200 | loss 0.0224 | récompense 27.60 | distance 2099 px | avancée 82% | vitesse 77 km/h | arrivées 44% | sorties 47% | epsilon 0.020 | circuits 1/1 | 4.5 s, reste 1 min
+EPOCH 187/200 | loss 0.0221 | récompense 32.47 | distance 2373 px | avancée 92% | vitesse 88 km/h | arrivées 66% | sorties 34% | epsilon 0.020 | circuits 2/2 | 1.9 s, reste 1 min
+EPOCH 188/200 | loss 0.0214 | récompense 33.08 | distance 2390 px | avancée 92% | vitesse 89 km/h | arrivées 59% | sorties 41% | epsilon 0.020 | circuits 1/1 | 3.7 s, reste 1 min
+EPOCH 189/200 | loss 0.0227 | récompense 28.80 | distance 2152 px | avancée 83% | vitesse 78 km/h | arrivées 59% | sorties 34% | epsilon 0.020 | circuits 1/1 | 4.2 s, reste 1 min
+EPOCH 190/200 | loss 0.0213 | récompense 28.69 | distance 2166 px | avancée 84% | vitesse 79 km/h | arrivées 56% | sorties 38% | epsilon 0.020 | circuits 2/2 | 2.8 s, reste 0 min
+EPOCH 191/200 | loss 0.0215 | récompense 29.35 | distance 2227 px | avancée 82% | vitesse 85 km/h | arrivées 41% | sorties 59% | epsilon 0.020 | circuits 1/2 | 4.8 s, reste 0 min
+EPOCH 192/200 | loss 0.0229 | récompense 33.14 | distance 2471 px | avancée 91% | vitesse 80 km/h | arrivées 72% | sorties 22% | epsilon 0.020 | circuits 2/2 | 2.8 s, reste 0 min
+EPOCH 193/200 | loss 0.0224 | récompense 31.34 | distance 2321 px | avancée 90% | vitesse 82 km/h | arrivées 66% | sorties 34% | epsilon 0.020 | circuits 1/1 | 4.4 s, reste 0 min
+EPOCH 194/200 | loss 0.0217 | récompense 29.42 | distance 2171 px | avancée 88% | vitesse 86 km/h | arrivées 69% | sorties 31% | epsilon 0.020 | circuits 1/1 | 3.9 s, reste 0 min
+EPOCH 195/200 | loss 0.0210 | récompense 31.63 | distance 2329 px | avancée 91% | vitesse 87 km/h | arrivées 69% | sorties 31% | epsilon 0.020 | circuits 1/1 | 4.1 s, reste 0 min
+EPOCH 196/200 | loss 0.0198 | récompense 28.43 | distance 2107 px | avancée 83% | vitesse 87 km/h | arrivées 53% | sorties 47% | epsilon 0.020 | circuits 1/1 | 4.2 s, reste 0 min
+EPOCH 197/200 | loss 0.0200 | récompense 31.77 | distance 2352 px | avancée 92% | vitesse 88 km/h | arrivées 47% | sorties 53% | epsilon 0.020 | circuits 2/2 | 1.8 s, reste 0 min
+EPOCH 198/200 | loss 0.0205 | récompense 25.72 | distance 1912 px | avancée 72% | vitesse 85 km/h | arrivées 50% | sorties 50% | epsilon 0.020 | circuits 1/1 | 5.2 s, reste 0 min
+EPOCH 199/200 | loss 0.0207 | récompense 30.79 | distance 2263 px | avancée 86% | vitesse 86 km/h | arrivées 66% | sorties 34% | epsilon 0.020 | circuits 2/2 | 2.1 s, reste 0 min
+EPOCH 200/200 | loss 0.0213 | récompense 32.16 | distance 2323 px | avancée 91% | vitesse 86 km/h | arrivées 75% | sorties 25% | epsilon 0.020 | circuits 1/2 | 3.6 s, reste 0 min
+
+entraînement terminé
+

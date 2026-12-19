@@ -84,19 +84,21 @@ def show_menu(root: tk.Tk, params: dict[str, dict]) -> None:
 
 
 def train(root: tk.Tk, params: dict[str, dict]) -> None:
-    """Lance l'entraînement dans un thread et affiche en boucle le GIF de la dernière époque terminée."""
+    """Lance l'entraînement dans un thread ; chaque GIF est joué jusqu'au bout avant de passer à la dernière époque terminée."""
 
     frame = tk.Frame(root, padx=12, pady=12)
     frame.pack()
     info = tk.Label(frame, text="Génération des circuits…", font=("Helvetica", 14), justify="left")
     info.pack(anchor="w")
     screen = tk.Label(frame)
-    screen.pack(pady=8)
+    screen.pack(pady=(8, 0))
+    caption = tk.Label(frame)
+    caption.pack(pady=(0, 8))
 
     # Tk n'accepte que le thread principal : l'entraînement ne fait que déposer des messages dans events
     events = queue.Queue()
     stop = threading.Event()
-    shown = {"gif": None, "job": None}
+    shown = {"gif": None, "job": None, "next": None}
 
     def on_epoch(stats: dict) -> None:
         """Côté entraînement : lit le GIF tout de suite, car l'époque suivante peut effacer le fichier."""
@@ -116,16 +118,22 @@ def train(root: tk.Tk, params: dict[str, dict]) -> None:
             events.put(("error", traceback.format_exc(limit=-1), None))
 
     def animate(index: int) -> None:
-        """Affiche l'image index du GIF courant puis programme la suivante, en boucle."""
+        """Affiche l'image index puis programme la suivante ; après la dernière, passe au GIF en attente ou rejoue le même."""
+
+        if index == 0 and shown["next"] is not None:
+            epoch, content = shown["next"]
+            shown["next"] = None
+            shown["gif"] = Image.open(io.BytesIO(content))
+            caption.configure(text=f"GIF de l'époque {epoch + 1}")
 
         gif = shown["gif"]
         gif.seek(index)
         screen.image = ImageTk.PhotoImage(gif.convert("RGB"))
         screen.configure(image=screen.image)
-        shown["job"] = root.after(params["Sorties"]["gif_frame_duration"], animate, (index + 1) % gif.n_frames)
+        shown["job"] = root.after(gif.info["duration"], animate, (index + 1) % gif.n_frames)
 
     def poll() -> None:
-        """Traite les messages de l'entraînement ; si plusieurs époques attendent, seule la dernière est affichée."""
+        """Traite les messages de l'entraînement ; si plusieurs époques attendent, seul le GIF de la dernière sera joué."""
 
         latest = None
         while not events.empty():
@@ -144,13 +152,12 @@ def train(root: tk.Tk, params: dict[str, dict]) -> None:
             info.configure(text=f"Époque {stats['epoch'] + 1} / {params['Entraînement']['epochs']}     "
                                 f"epsilon {stats['epsilon']:.3f}     reste {stats['remaining'] / 60:.0f} min\n"
                                 f"récompense {stats['reward']:.2f}     loss {stats['loss']:.4f}\n"
-                                f"distance {stats['distance']:.0f} px     avancée {stats['progress']:.0%}     vitesse {stats['speed']:.0f} km/h\n"
+                                f"distance {stats['distance']:.0f} px     avancée {stats['progress']:.0%}     vitesse moyenne {stats['speed']:.0f} km/h\n"
                                 f"arrivées {stats['finished']:.0%}     sorties de piste {stats['crashed']:.0%}     "
                                 f"circuits : époque {stats['circuits_age']}, changés toutes les {stats['circuits_every']}")
-            if shown["job"] is not None:
-                root.after_cancel(shown["job"])
-            shown["gif"] = Image.open(io.BytesIO(content))
-            animate(0)
+            shown["next"] = stats["epoch"], content
+            if shown["job"] is None:
+                animate(0)
 
         shown["poll"] = root.after(100, poll)
 
