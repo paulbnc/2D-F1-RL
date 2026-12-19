@@ -1,7 +1,8 @@
 """
-Entraîne le DQN avec les réglages de RL/config.py : python main.py
-Pour choisir les réglages et voir les parties à l'écran : python interface.py
+python main.py           : ouvre l'interface (choix des réglages, GIF de chaque époque)
+python main.py --console : entraîne sans fenêtre avec les réglages de RL/config.py
 """
+import sys
 from functools import partial
 
 import torch
@@ -58,4 +59,8 @@ def run(params: dict[str, dict], on_epoch=lambda stats: None, stop=lambda: False
 
 
 if __name__ == "__main__":
-    run(PARAMS)
+    if "--console" in sys.argv:
+        run(PARAMS)
+    else:
+        from interface import open_interface   # ici et pas en haut : interface importe run depuis ce fichier
+        open_interface()

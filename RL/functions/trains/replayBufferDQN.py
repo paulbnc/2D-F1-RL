@@ -1,3 +1,4 @@
+import copy
 import math
 import os
 import time
@@ -22,11 +23,12 @@ def _train_dqn_replay(
                     N:int,
                     batch_size:int,
                     updates_per_step:int,
+                    target_every:int,
                     gamma:float,
                     epsilon:list,
                     max_steps:int,
                     action_repeat:int,
-                    new_circuits_every:int,
+                    new_circuits_every:list,
                     freq:int,
                     model_path:str,
                     plots_path:str,
@@ -53,6 +55,10 @@ def _train_dqn_replay(
               crash, finish, step (par décision)
     name : modèle du nom des fichiers, avec {date}, {model}, {epoch} et {progress} (avancée en %)
     epsilon : [départ, minimum, facteur multiplicatif par époque]
+    target_every : pas de gradient entre deux copies du modèle dans le réseau cible (1 = pas de réseau cible)
+    new_circuits_every : [début, fin], époques entre deux générations de circuits quand l'avancée moyenne vaut 0 puis 1.
+              Entre les deux, début^(1-avancée) * fin^avancée : [20, 1] donne 20, 4 à mi-parcours, 1 dès 87 %.
+              [10, 10] = intervalle fixe
     N : taille du replay buffer ; batch_size : transitions tirées par pas de gradient
 
     Chaque époque écrit son GIF et efface le précédent, sauf si l'époque du précédent est un multiple de freq.
@@ -65,11 +71,13 @@ def _train_dqn_replay(
 
     assert N >= B, f"le replay buffer (N={N}) doit contenir au moins une transition par partie ({B})"
     assert 0 <= gif_game < B, f"gif_game={gif_game} doit être entre 0 et {B - 1}"
-    assert min(max_steps, action_repeat, new_circuits_every, freq, gif_every, gif_reduce) >= 1, \
-        "max_steps, action_repeat, new_circuits_every, freq, gif_every et gif_reduce doivent valoir au moins 1"
+    assert min(max_steps, action_repeat, *new_circuits_every, target_every, freq, gif_every, gif_reduce) >= 1, \
+        "max_steps, action_repeat, new_circuits_every, target_every, freq, gif_every et gif_reduce doivent valoir au moins 1"
+
+    date = datetime.now()   # fixée au lancement : tous les fichiers d'un entraînement ont la même
 
     def label(epoch:int, progress:float) -> str:
-        return name.format(date=datetime.now(), model=type(model).__name__, epoch=epoch, progress=100 * progress)
+        return name.format(date=date, model=type(model).__name__, epoch=epoch, progress=100 * progress)
 
     label(0, 0.0)   # un modèle de nom invalide doit échouer ici, pas après la première époque
 
@@ -82,6 +90,8 @@ def _train_dqn_replay(
     _log(f"\n\nentraînement REPLAY\nmodel : {model}\noptimizer : {optimizer}", log_file, verbose)
 
     model.train()
+    target_model = copy.deepcopy(model)
+    total_updates = 0
 
     LOSSES = []
     temps = []
@@ -89,6 +99,8 @@ def _train_dqn_replay(
     previous_gif = None
     previous_best = None
     epsilon_current = epsilon[0]
+    mean_progress = 0.0
+    circuits_age = 0
 
     D = None
     D_idx = 0
@@ -98,10 +110,14 @@ def _train_dqn_replay(
 
         s = time.time()
 
-        if e % new_circuits_every == 0:
+        first, last = new_circuits_every
+        circuits_every = round(first ** (1 - mean_progress) * last ** mean_progress)
+        if e == 0 or circuits_age >= circuits_every:
             engine.reset()
+            circuits_age = 0
         else:
             engine.place()
+        circuits_age += 1
 
         state = observe(engine)
 
@@ -159,9 +175,12 @@ def _train_dqn_replay(
 
             if D_size >= min(batch_size, N):
                 for _ in range(updates_per_step):
+                    if total_updates % target_every == 0:
+                        target_model.load_state_dict(model.state_dict())
+                    total_updates += 1
                     idx = torch.randint(0, D_size, (batch_size,), device=device)
                     loss = criterion(
-                        gamma, model,
+                        gamma, model, target_model,
                         previous_state=D["st"]  [idx],
                         state         =D["st+1"][idx],
                         actions       =D["at"]  [idx],
@@ -211,6 +230,8 @@ def _train_dqn_replay(
             "finished": engine.finished.float().mean().item(),
             "crashed": engine.crashed.float().mean().item(),
             "epsilon": epsilon_current,
+            "circuits_age": circuits_age,
+            "circuits_every": circuits_every,
             "seconds": temps[-1],
             "remaining": sum(temps) / len(temps) * (epochs - e - 1),
             "gif": gif,
@@ -218,6 +239,7 @@ def _train_dqn_replay(
         _log(f"EPOCH {e+1}/{epochs} | loss {stats['loss']:.4f} | récompense {mean_reward:.2f} | distance {stats['distance']:.0f} px"
              f" | avancée {mean_progress:.0%} | vitesse {stats['speed']:.0f} km/h"
              f" | arrivées {stats['finished']:.0%} | sorties {stats['crashed']:.0%} | epsilon {epsilon_current:.3f}"
+             f" | circuits {circuits_age}/{circuits_every}"
              f" | {temps[-1]:.1f} s, reste {stats['remaining']/60:.0f} min", log_file, verbose)
         on_epoch(stats)
 

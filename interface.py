@@ -1,5 +1,5 @@
 """
-Interface d'entraînement : python interface.py
+Interface d'entraînement, ouverte par python main.py
 
 Un formulaire reprend tous les paramètres de RL/config.py avec leurs valeurs par défaut, puis Entraîner lance
 main.run dans un thread. À la fin de chaque époque, le GIF de la partie suivie remplace le précédent à l'écran.
@@ -145,7 +145,8 @@ def train(root: tk.Tk, params: dict[str, dict]) -> None:
                                 f"epsilon {stats['epsilon']:.3f}     reste {stats['remaining'] / 60:.0f} min\n"
                                 f"récompense {stats['reward']:.2f}     loss {stats['loss']:.4f}\n"
                                 f"distance {stats['distance']:.0f} px     avancée {stats['progress']:.0%}     vitesse {stats['speed']:.0f} km/h\n"
-                                f"arrivées {stats['finished']:.0%}     sorties de piste {stats['crashed']:.0%}")
+                                f"arrivées {stats['finished']:.0%}     sorties de piste {stats['crashed']:.0%}     "
+                                f"circuits : époque {stats['circuits_age']}, changés toutes les {stats['circuits_every']}")
             if shown["job"] is not None:
                 root.after_cancel(shown["job"])
             shown["gif"] = Image.open(io.BytesIO(content))
@@ -183,7 +184,8 @@ def train(root: tk.Tk, params: dict[str, dict]) -> None:
     shown["poll"] = root.after(100, poll)
 
 
-if __name__ == "__main__":
+def open_interface() -> None:
+    """Ouvre la fenêtre sur le formulaire ; rend la main à sa fermeture."""
 
     root = tk.Tk()
     root.title("F1 : entraînement DQN")

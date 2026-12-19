@@ -16,7 +16,7 @@ PARAMS = {
         "n_games": 32,                # parties en parallèle
         "max_steps": 1000,            # décisions maximum par époque
         "action_repeat": 4,           # pas dt du moteur par décision
-        "new_circuits_every": 10,     # époques entre deux générations de circuits
+        "new_circuits_every": [20, 1], # époques entre deux générations de circuits : à 0 % d'avancée, à 100 %
     },
     "Observation": {
         "n_rays": 15,
@@ -45,6 +45,7 @@ PARAMS = {
         "N": 100000,                  # taille du replay buffer, en transitions
         "batch_size": 256,
         "updates_per_step": 1,        # pas de gradient par décision
+        "target_every": 500,          # pas de gradient entre deux mises à jour du réseau cible, 1 = sans réseau cible
         "gamma": 0.98,
         "epsilon": [1.0, 0.02, 0.9],  # départ, minimum, facteur par époque
         "optimizer": "Adam",

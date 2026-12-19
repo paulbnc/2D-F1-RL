@@ -1,0 +1,30 @@
+
+
+entraînement REPLAY
+model : MLP(
+  (net): Sequential(
+    (0): Linear(in_features=16, out_features=128, bias=True)
+    (1): ReLU()
+    (2): Linear(in_features=128, out_features=128, bias=True)
+    (3): ReLU()
+    (4): Linear(in_features=128, out_features=15, bias=True)
+  )
+)
+optimizer : Adam (
+Parameter Group 0
+    amsgrad: False
+    betas: (0.9, 0.999)
+    capturable: False
+    decoupled_weight_decay: False
+    differentiable: False
+    eps: 1e-08
+    foreach: None
+    fused: None
+    lr: 0.0005
+    maximize: False
+    weight_decay: 0
+)
+EPOCH 1/200 | loss 0.0060 | récompense -2.38 | distance 84 px | avancée 4% | vitesse 7 km/h | arrivées 0% | sorties 100% | epsilon 1.000 | 4.7 s, reste 16 min
+EPOCH 2/200 | loss 0.0071 | récompense -1.80 | distance 74 px | avancée 3% | vitesse 8 km/h | arrivées 0% | sorties 100% | epsilon 0.900 | 3.1 s, reste 13 min
+EPOCH 3/200 | loss 0.0081 | récompense -1.95 | distance 60 px | avancée 3% | vitesse 7 km/h | arrivées 0% | sorties 100% | epsilon 0.810 | 1.8 s, reste 10 min
+EPOCH 4/200 | loss 0.0063 | récompense -2.96 | distance 67 px | avancée 3% | vitesse 4 km/h | arrivées 0% | sorties 100% | epsilon 0.729 | 2.9 s, reste 10 min

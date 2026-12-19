@@ -4,6 +4,7 @@ import torch
 def dqnLoss(
                         gamma: float,
                         model,
+                        target_model,
                         previous_state,
                         state,
                         actions,
@@ -11,8 +12,10 @@ def dqnLoss(
                         done
                 ):
 
-    # Nous implémentons ici la loss du DQN sans "experience replay" :
-    # https://arxiv.org/pdf/1312.5602
+    # Nous implémentons ici la loss du DQN : https://arxiv.org/pdf/1312.5602
+    # avec un réseau cible (https://www.nature.com/articles/nature14236) : theta_{i-1} est une copie figée du modèle,
+    # rafraîchie de temps en temps par la boucle d'entraînement. Sans elle, la cible y_i bouge à chaque pas de
+    # gradient, en même temps que Q(s, a ; theta_i), et l'apprentissage peut osciller.
 
     # ''If the weights are updated after every time-step, and the expectations are replaced by 
     # single samples from the behaviour distribution ρ 
@@ -26,9 +29,9 @@ def dqnLoss(
     
     #avec :
     # Q(s, a ; theta_i)= model(previous_state)
-    # Q(s', a'; theta_{i-1}) = model(state).detach()
-    #     .detach() car theta_{i-1} est fixé (pas de gradient sur la cible)
-    # max_a'[Q(s', a')] = model(state).detach().max(dim=1).values
+    # Q(s', a'; theta_{i-1}) = target_model(state)
+    #     sous no_grad car theta_{i-1} est fixé (pas de gradient sur la cible)
+    # max_a'[Q(s', a')] = target_model(state).max(dim=1).values
     # y_i = r + gamma * max_a'[Q(s', a')]                
     #   on prend Q(s, a) pour l'action effectivement jouée
     #     model(previous_state) : (batch_size, nb_actions), on indexe la colonne de l'action jouée via .gather
@@ -41,7 +44,7 @@ def dqnLoss(
     # Dimensions : états (B, dim_in) en float, actions (B,) = indices, r (B,) en float, done (B,) en booléen
 
     with torch.no_grad():
-        q_next = model(state)                        
+        q_next = target_model(state)                        
         q_next_max = q_next.max(dim=1).values        
         y = r + gamma * q_next_max * ~done
 
@@ -55,9 +58,9 @@ def dqnLoss(
 
 if __name__ == "__main__":
 
-    # modèle identité : Q(s, .) = s
+    # modèle identité : Q(s, .) = s ; cible : Q(s', .) = 2 s'
     s = torch.tensor([[1., 2.], [1., 2.]])
     s_next = torch.tensor([[3., 4.], [3., 4.]])
-    loss = dqnLoss(0.5, torch.nn.Identity(), s, s_next, torch.tensor([0, 1]), torch.tensor([1., -1.]), torch.tensor([False, True]))
-    # en cours : (1 + 0.5*4 - 1)² = 4 ; terminée : (-1 - 2)² = 9
-    assert loss.item() == 6.5
+    loss = dqnLoss(0.5, torch.nn.Identity(), lambda x: 2 * x, s, s_next, torch.tensor([0, 1]), torch.tensor([1., -1.]), torch.tensor([False, True]))
+    # en cours : (1 + 0.5*8 - 1)² = 16 ; terminée : (-1 - 2)² = 9
+    assert loss.item() == 12.5
