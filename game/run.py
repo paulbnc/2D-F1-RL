@@ -114,7 +114,8 @@ class Engine:
 
         B, _, H, L = self.background.shape
         position, heading = self.car.position, self.car.heading
-        center = torch.tensor([size / 2, size * car_height], device=heading.device)
+        # le quart de pixel évite que le bord de la voiture tombe pile sur des pixels : l'arrondi en dessinait une colonne à moitié
+        center = torch.tensor([size // 2 - 0.25, round(size * car_height) - 0.25], device=heading.device)
 
         # axes de l'écran exprimés sur le circuit : front = vers le haut, side = vers la droite
         front = torch.stack([torch.cos(heading), torch.sin(heading)], -1)

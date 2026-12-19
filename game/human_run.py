@@ -299,7 +299,9 @@ def play(root: tk.Tk,
             return
 
         show()
-        root.after(max(1, round(engine.car.dt * 1000)), tick)
+        # le temps déjà passé compte dans l'attente : sinon chaque image dure dt + calcul, soit 40 images/s au lieu de 60
+        spent = time.perf_counter() - now
+        root.after(max(1, round((engine.car.dt - spent) * 1000)), tick)
 
     tick()
 
